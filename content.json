@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-26",
+  "version": "2026-12-02",
   "note": "Order matters: the oldest items come first. The monthly update replaces the oldest items.",
   "themes": [
     {
@@ -7,10 +7,6 @@
       "name": "AI at work",
       "tag": "How we use it, and what we learn",
       "pairs": [
-        [
-          "Ask AI first",
-          "Search the web first"
-        ],
         [
           "Trust the answer",
           "Always double-check"
@@ -26,13 +22,13 @@
         [
           "One AI tool for everything",
           "A different tool for each job"
+        ],
+        [
+          "AI drafts, I edit",
+          "I draft, AI edits"
         ]
       ],
       "deep": [
-        "Which AI tool do you use that most of us may not know?",
-        "How do you think AI will change your job in two years?",
-        "What is one thing you would automate tomorrow if you could?",
-        "What is a task you tried with AI that did not work at all?",
         "How do you check that an AI answer is right?",
         "What would make you trust AI more at work?",
         "What is the most fun thing you have done with AI?",
@@ -40,15 +36,19 @@
         "Which AI task takes you longer to check than to do yourself?",
         "If an AI agent joined our team, what job would you hand it first?",
         "How has AI changed the way you review work from teammates?",
-        "What one rule would you set for how our team uses AI?"
+        "What one rule would you set for how our team uses AI?",
+        "What does low quality AI work look like to you, and how do you spot it?",
+        "How do you feel about AI notetakers joining our meetings?",
+        "What should an AI agent always ask before it acts for you?",
+        "How do you decide when to stop editing an AI draft and start fresh?"
       ],
       "hot": [
-        "AI will make junior roles harder to find, not easier.",
-        "Rules and regulation will shape AI more than technology will.",
-        "We should always say when AI helped write something.",
         "AI saves time on writing but costs time on reviewing.",
         "Managing an AI agent is a lot like managing a new hire.",
-        "Small AI models will be enough for most of our daily tasks."
+        "Small AI models will be enough for most of our daily tasks.",
+        "Cleaning up after AI is now a real part of the job.",
+        "AI notetakers make meetings better, not worse.",
+        "Being good with AI is mostly being good at explaining what you want."
       ]
     },
     {
@@ -56,10 +56,6 @@
       "name": "Tech we love",
       "tag": "Tools, gadgets and tricks",
       "pairs": [
-        [
-          "Keyboard shortcuts",
-          "Mouse and menus"
-        ],
         [
           "One big screen",
           "Two or more screens"
@@ -75,13 +71,13 @@
         [
           "Notes app",
           "Pen and paper"
+        ],
+        [
+          "Wired",
+          "Wireless"
         ]
       ],
       "deep": [
-        "What new technology are you most excited about right now?",
-        "What tool did you try and then stop using? Why?",
-        "What is one tech trend you think is overhyped?",
-        "What gadget on your desk would you miss the most?",
         "How do you use tech to stay focused?",
         "What setting or feature do you think too few people use?",
         "What is the best tech purchase you made for under 50 dollars?",
@@ -89,15 +85,19 @@
         "What tool do you use in a way its makers probably did not plan?",
         "What small tech annoyance would you fix for everyone tomorrow?",
         "How do you keep your files and notes easy to find?",
-        "Which notification do you actually enjoy getting?"
+        "Which notification do you actually enjoy getting?",
+        "What older tech do you refuse to give up?",
+        "What is the best trick you learned this year?",
+        "What tech habit would you like to start in the new year?",
+        "What did you set up once that now runs on its own?"
       ],
       "hot": [
-        "Most security problems are people problems, not technical problems.",
-        "Dark mode is better for everything.",
-        "We have too many tools and not enough habits.",
         "Foldable phones will never become normal.",
         "Most apps send far too many notifications.",
-        "Talking to our devices will replace typing for many daily tasks."
+        "Talking to our devices will replace typing for many daily tasks.",
+        "Passkeys should replace passwords for everyone.",
+        "Smart glasses will be common in five years.",
+        "Apps that work offline are better than apps that always need the internet."
       ]
     },
     {
@@ -127,8 +127,6 @@
         ]
       ],
       "deep": [
-        "When did asking for help change the result of a project?",
-        "Which project did not go as planned? What would you do differently?",
         "What feedback was hard to hear but turned out to be right?",
         "What would you tell a new teammate on their first day?",
         "What is a skill you wish you had learned sooner?",
@@ -138,15 +136,17 @@
         "What is a lesson you keep having to learn again?",
         "What would you do differently in your first year at work?",
         "What did you once overbuild that you wish you had kept simple?",
-        "When did a clear handoff save a project, or a missing one hurt it?"
+        "When did a clear handoff save a project, or a missing one hurt it?",
+        "What small habit saved you from a big mistake?",
+        "When did you change direction halfway through a project, and why?"
       ],
       "hot": [
-        "A good prototype is worth more than a good spec.",
-        "Failing fast is only useful if you write down what you learned.",
         "Most project delays start in the first week.",
         "The best feedback is a little uncomfortable.",
         "Most mistakes repeat because nobody reviews them together.",
-        "Clear ownership matters more than a clear plan."
+        "Clear ownership matters more than a clear plan.",
+        "Saying I do not know is a sign of a strong teammate.",
+        "Most surprises at work could be avoided by asking one more question."
       ]
     },
     {
@@ -176,8 +176,6 @@
         ]
       ],
       "deep": [
-        "What skill do you want to learn this year?",
-        "How do you learn something new fast?",
         "Who at work taught you something important?",
         "What do you know well enough to teach in ten minutes?",
         "What topic could you read about for hours?",
@@ -187,15 +185,17 @@
         "Which mentor or teacher do you still think about?",
         "What would you learn if you had a month off?",
         "How has AI changed the way you learn new things?",
-        "What skill do you use every day that you never formally learned?"
+        "What skill do you use every day that you never formally learned?",
+        "What is the best thing you learned from a mistake this year?",
+        "What skill from a hobby helps you at work?"
       ],
       "hot": [
-        "Everyone at work should learn a little coding.",
-        "Writing well will matter more than coding well in ten years.",
         "Teaching a topic is the fastest way to learn it.",
         "A portfolio of real work matters more than certificates.",
         "Knowing what to ask matters more than knowing the answer.",
-        "Learning with AI helps you finish faster but remember less."
+        "Learning with AI helps you finish faster but remember less.",
+        "Learning how to learn matters more than any single skill.",
+        "Short videos are a fine way to learn a new skill."
       ]
     },
     {
@@ -203,10 +203,6 @@
       "name": "Hot takes",
       "tag": "Strong opinions about work and tech",
       "pairs": [
-        [
-          "Camera on",
-          "Camera optional"
-        ],
         [
           "Email",
           "Chat"
@@ -222,12 +218,13 @@
         [
           "Long messages",
           "Short messages"
+        ],
+        [
+          "Quick call",
+          "Long message"
         ]
       ],
       "deep": [
-        "What is one rule at work that you would change?",
-        "What did you change your mind about in the last year?",
-        "What is the best way to give feedback, in your view?",
         "Which buzzword would you ban?",
         "What popular work advice do you think is wrong?",
         "What small thing annoys you at work?",
@@ -236,15 +233,18 @@
         "What is the most overrated skill at work?",
         "Which best practice do you quietly ignore?",
         "What work habit do you think AI will make less useful?",
-        "What is one thing your team should stop measuring?"
+        "What is one thing your team should stop measuring?",
+        "Which recurring meeting would you cancel first?",
+        "What work trend will look silly in five years?",
+        "What good habit do people take too far?"
       ],
       "hot": [
-        "Slides are a bad way to share ideas.",
-        "Open-plan offices are bad for focus.",
-        "Chat is where good ideas go to disappear.",
         "The AI hype will cool down within two years.",
         "Status updates are mostly written for the writer, not the reader.",
-        "Every team should have one meeting free day each week."
+        "Every team should have one meeting free day each week.",
+        "Most meetings should be twenty minutes, not thirty or sixty.",
+        "Working on your own time beats working live together for most tasks.",
+        "Job titles matter less than they used to."
       ]
     },
     {
@@ -274,7 +274,6 @@
         ]
       ],
       "deep": [
-        "What is the most unusual place you have visited?",
         "What is one place you really want to see?",
         "What is the most adventurous thing you have done?",
         "What is the best travel tip you can share?",
@@ -285,15 +284,16 @@
         "What would you pack if you could only take one bag?",
         "What is the best meal you had on a trip?",
         "What local custom did you love discovering?",
-        "What small detour on a trip turned into your best memory?"
+        "What small detour on a trip turned into your best memory?",
+        "What place looked very different from the photos when you got there?"
       ],
       "hot": [
-        "The best trips are the ones that go wrong.",
         "Solo travel teaches you more than group travel.",
         "Staying in one place beats visiting five cities in five days.",
         "Tourist spots are popular for a reason.",
         "Everyone should live in another country for a year.",
-        "A trip without your phone would be a better trip."
+        "A trip without your phone would be a better trip.",
+        "A long walk in a new city beats any museum."
       ]
     },
     {
@@ -301,10 +301,6 @@
       "name": "Recommendations",
       "tag": "Books, shows, podcasts and more",
       "pairs": [
-        [
-          "Podcast",
-          "Playlist"
-        ],
         [
           "Binge a series",
           "Watch one film"
@@ -320,11 +316,13 @@
         [
           "Read the reviews",
           "Go in blind"
+        ],
+        [
+          "Comedy",
+          "Drama"
         ]
       ],
       "deep": [
-        "What show or movie did you enjoy lately?",
-        "What is a game you love?",
         "What is the best thing you read or watched this year?",
         "What music or playlist helps you focus?",
         "What small app or website do you think everyone should know?",
@@ -334,15 +332,17 @@
         "What is a hidden gem you want more people to know about?",
         "What do you watch or listen to when you need to relax?",
         "What video or article changed how you think about your work?",
-        "What game or show would you pick for our team to enjoy together?"
+        "What game or show would you pick for our team to enjoy together?",
+        "What did you start watching or reading because a friend pushed you to?",
+        "What podcast episode would you share with the whole team?"
       ],
       "hot": [
-        "Audiobooks count as reading.",
-        "Background music helps you focus.",
         "Nobody needs more than one streaming service.",
         "Rewatching your favorites beats trying something new.",
         "Long podcasts are better than short ones.",
-        "Playing games together is a great way for coworkers to bond."
+        "Playing games together is a great way for coworkers to bond.",
+        "Short series are better than long ones.",
+        "It is fine to skip ahead when a book gets slow."
       ]
     },
     {
@@ -372,8 +372,6 @@
         ]
       ],
       "deep": [
-        "Which product or service do you think is really well designed?",
-        "Which process on our team could be much simpler?",
         "Which technology do you think will change the world in ten years?",
         "What is a bold idea you have never shared?",
         "What would help our team work better together?",
@@ -383,15 +381,17 @@
         "What would you invent to make Mondays better?",
         "What idea from another industry could we borrow?",
         "What would you build if building cost almost nothing?",
-        "What idea would you test this week if nobody had to approve it?"
+        "What idea would you test this week if nobody had to approve it?",
+        "What old idea deserves a second chance?",
+        "What would you stop doing to make room for a new idea?"
       ],
       "hot": [
-        "Most good ideas are small improvements, not big inventions.",
-        "The best ideas sound obvious once someone says them.",
         "Following the data too closely kills bold ideas.",
         "Every team should get a free week each quarter to try wild ideas.",
         "Cheap prototypes have made big plans less useful.",
-        "The best idea in the room often comes from the quietest person."
+        "The best idea in the room often comes from the quietest person.",
+        "Saying no to ideas is as important as having them.",
+        "Most brainstorms make more noise than good ideas."
       ]
     }
   ]
