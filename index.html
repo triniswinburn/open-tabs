@@ -316,7 +316,7 @@ en:{
   errGone:"That room doesn’t exist anymore.", roomDeleted:"Room deleted.",
   toastLink:"Invite link copied", toastCode:"Room code copied", toastVotes:"Both votes are used. Click a topic you picked to take the vote back.",
   toastNote:"Note sent", toastHost:"You are the host now", toastNet:"Connection hiccup. Check your network.",
-  toastDelete:"Couldn’t delete the room. Try again.", toastSummary:"Summary copied", toastTurn:"It’s your turn",
+  toastDelete:"Couldn’t delete the room. Try again.", toastBack:"Back online.", toastRejected:"That change couldn’t be saved.", toastSummary:"Summary copied", toastTurn:"It’s your turn",
   confirmDelete:"Delete this room and all its data for everyone?",
   st_lobby:"Lobby", st_vote:"Vote", st_warmup:"Warm-up", st_deep:"Deep dive", st_hot:"Hot or not", st_closing:"Closing",
   progress:"Session progress", team:"Team connection", room:"Room", copyCodeTitle:"Copy room code", hostTag:"host",
@@ -386,7 +386,7 @@ es:{
   errGone:"Esa sala ya no existe.", roomDeleted:"Sala eliminada.",
   toastLink:"Enlace de invitación copiado", toastCode:"Código de sala copiado", toastVotes:"Ya usaste tus dos votos. Haz clic en un tema que elegiste para quitar el voto.",
   toastNote:"Nota enviada", toastHost:"Ahora tú conduces la sesión", toastNet:"Problema de conexión. Revisa tu red.",
-  toastDelete:"No pudimos eliminar la sala. Inténtalo de nuevo.", toastSummary:"Resumen copiado", toastTurn:"Es tu turno",
+  toastDelete:"No pudimos eliminar la sala. Inténtalo de nuevo.", toastBack:"Conexión recuperada.", toastRejected:"No se pudo guardar ese cambio.", toastSummary:"Resumen copiado", toastTurn:"Es tu turno",
   confirmDelete:"¿Eliminar esta sala y todos sus datos para todas las personas?",
   st_lobby:"Sala", st_vote:"Votación", st_warmup:"Calentamiento", st_deep:"A fondo", st_hot:"Hot or not", st_closing:"Cierre",
   progress:"Progreso de la sesión", team:"Conexión del equipo", room:"Sala", copyCodeTitle:"Copiar código de sala", hostTag:"host",
@@ -586,13 +586,31 @@ function applyUpdates(state, updates){
   for (const [p, v] of Object.entries(updates)) setAt(state, p.split("/").filter(Boolean), v);
   return state;
 }
+/* Browser storage can be blocked (private windows, strict settings), so every access is wrapped. */
+const safe = (fn, fallback = null) => { try { return fn(); } catch { return fallback; } };
+const ssGet = k => safe(() => sessionStorage.getItem(k));
+const ssSet = (k, v) => safe(() => sessionStorage.setItem(k, v));
+const ssDel = k => safe(() => sessionStorage.removeItem(k));
+
+/* Shared times (presence, stage timers) use the server's clock, so a laptop with a wrong clock can't confuse the room.
+   {".sv":"timestamp"} makes Firebase write its own time, and the reply tells us how far our clock is off. */
+const SV = {".sv":"timestamp"};
+let clockOffset = 0;
+const nowS = () => Date.now() + clockOffset;
+const resolveSV = v => Array.isArray(v) ? v.map(resolveSV) : v && typeof v === "object" ? (v[".sv"] === "timestamp" ? Date.now() : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolveSV(x)]))) : v;
+const findTime = v => { if (typeof v === "number" && v > 1e12) return v; if (v && typeof v === "object") for (const x of Object.values(v)){ const t = findTime(x); if (t) return t; } return null; };
+function learnClock(reply, t0, t1){
+  const ts = findTime(reply);
+  if (ts && t1 - t0 < 2500) clockOffset = ts - Math.round((t0 + t1) / 2);
+}
+
 function demoTransport(){
   const key = c => "cg:room:" + c;
-  const read = c => { try { return JSON.parse(localStorage.getItem(key(c))); } catch { return null; } };
+  const read = c => safe(() => JSON.parse(localStorage.getItem(key(c))));
   return {
     async get(c){ return read(c); },
     async remove(c){ localStorage.removeItem(key(c)); },
-    async update(c, u){ localStorage.setItem(key(c), JSON.stringify(applyUpdates(read(c), u))); },
+    async update(c, u){ localStorage.setItem(key(c), JSON.stringify(applyUpdates(read(c), resolveSV(u)))); return null; },
     subscribe(c, cb){
       const h = e => { if (e.key === key(c)) cb(read(c)); };
       addEventListener("storage", h); cb(read(c));
@@ -608,7 +626,8 @@ function fbTransport(base){
     async remove(c){ const r = await fetch(url(c), {method:"DELETE"}); if (!r.ok) throw new Error("net"); },
     async update(c, u){
       const r = await fetch(url(c), {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify(u)});
-      if (!r.ok) throw new Error("net");
+      if (!r.ok) throw Object.assign(new Error("net"), {status:r.status});
+      return r.json().catch(() => null);
     },
     subscribe(c, cb){
       let state = null;
@@ -637,7 +656,7 @@ const players = () => Object.entries(S?.players || {}).map(([id, p]) => ({id, ..
 const P = id => S?.players?.[id];
 const nm = id => esc(P(id)?.name || "Someone");
 const isHost = () => S?.hostId === me.pid;
-const present = id => { const s = P(id)?.seen; return !s || Date.now() - s < 120000; };
+const present = id => { const s = P(id)?.seen; return !s || nowS() - s < 120000; };
 const chip = (p, cls = "") => `<span class="pchip ${cls}" title="${animalName(p.av)}">${av(p.av, 22)}<span>${esc(p.name)}</span></span>`;
 const chipId = (id, cls = "") => P(id) ? chip({id, ...P(id)}, cls) : "";
 const tallies = () => { const t = {}; for (const v of Object.values(S?.votes || {})) for (const k of Object.keys(v || {})) t[k] = (t[k] || 0) + 1; return t; };
@@ -647,26 +666,54 @@ const deepOrder = () => { const th = THEME(S.theme); return shuffle(th.deep.map(
 const canSwap = () => { const d = S.deep, n = THEME(S.theme).deep.length; return n - 1 - (d.qi + 1) >= ROUNDS - 1 - d.r; };
 const deepQ = qi => { const th = THEME(S.theme), o = deepOrder(); return th.deep[o[qi % o.length]]; };
 
+/* Changes wait in the outbox until the server accepts them, in order, so a short network drop doesn't lose a click. */
+let outbox = [], flushing = false, netDown = false;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function flushOutbox(){
+  if (flushing) return;
+  flushing = true;
+  let delay = 1000;
+  while (outbox.length){
+    const job = outbox[0];
+    try {
+      await T.update(job.code, job.updates);
+      if (outbox[0] === job) outbox.shift();
+      delay = 1000;
+      if (netDown){ netDown = false; toast(t("toastBack")); }
+    } catch (e) {
+      if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429){   // refused by the rules: retrying won't help
+        if (outbox[0] === job) outbox.shift();
+        toast(t("toastRejected"));
+        if (me.code === job.code) connect();   // reload the room as the server has it
+        continue;
+      }
+      if (!netDown){ netDown = true; toast(t("toastNet")); }
+      await wait(delay); delay = Math.min(delay * 2, 10000);
+    }
+  }
+  flushing = false;
+}
 function commit(updates){
-  if (updates.stage && STAGE_IDX[updates.stage] !== STAGE_IDX[S?.stage]) updates = {...updates, stageAt:Date.now(), ...(updates.stage === "end" ? {endedAt:Date.now()} : {})};
+  if (updates.stage && STAGE_IDX[updates.stage] !== STAGE_IDX[S?.stage]) updates = {...updates, stageAt:nowS(), ...(updates.stage === "end" ? {endedAt:nowS()} : {})};
   S = applyUpdates(S, updates);
   render();
-  T.update(me.code, updates).catch(() => toast(t("toastNet")));
+  outbox.push({code:me.code, updates});
+  flushOutbox();
 }
 
 /* ---------------- room lifecycle ---------------- */
 const ROOM_TTL = 24 * 3600 * 1000;
+const readMine = () => safe(() => JSON.parse(localStorage.getItem("cg:mine")) || [], []);
+const writeMine = list => safe(() => localStorage.setItem("cg:mine", JSON.stringify(list)));
 function sweepMine(){
-  let mine = []; try { mine = JSON.parse(localStorage.getItem("cg:mine")) || []; } catch {}
+  const mine = readMine();
   const old = mine.filter(r => Date.now() - r.t > ROOM_TTL);
   if (!old.length) return;
-  localStorage.setItem("cg:mine", JSON.stringify(mine.filter(r => !old.includes(r))));
+  writeMine(mine.filter(r => !old.includes(r)));
   old.forEach(r => T.remove(r.code).catch(() => {}));
 }
 function rememberRoom(code){
-  let mine = []; try { mine = JSON.parse(localStorage.getItem("cg:mine")) || []; } catch {}
-  mine.push({code, t:Date.now()});
-  localStorage.setItem("cg:mine", JSON.stringify(mine.slice(-20)));
+  writeMine([...readMine(), {code, t:Date.now()}].slice(-20));
 }
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
 const makeCode = () => Array.from({length:4}, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
@@ -695,7 +742,9 @@ async function createRoom(){
     let code = makeCode();
     for (let i = 0; i < 8; i++){ if (!(await T.get(code))) break; code = makeCode(); }
     const pid = rid();
-    await T.update(code, {hostId:pid, expected:ui.form.expected, stage:"lobby", created:Date.now(), players:{[pid]:{name:f.name.trim().slice(0, 20), av:ui.form.av, at:Date.now(), seen:Date.now()}}});
+    const t0 = Date.now();
+    const reply = await T.update(code, {hostId:pid, expected:ui.form.expected, stage:"lobby", created:SV, players:{[pid]:{name:f.name.trim().slice(0, 20), av:ui.form.av, at:SV, seen:SV}}});
+    learnClock(reply, t0, Date.now());
     rememberRoom(code);
     await contentReady;
     enter(code, pid);
@@ -713,7 +762,8 @@ async function joinRoom(){
     const name = f.name.trim().slice(0, 20), ps = Object.entries(room.players || {});
     const again = ps.find(([, p]) => p.name.toLowerCase() === name.toLowerCase());
     let pid;
-    if (again){ pid = again[0]; await T.update(code, {[`players/${pid}/seen`]:Date.now()}); }
+    const t0 = Date.now();
+    if (again){ pid = again[0]; learnClock(await T.update(code, {[`players/${pid}/seen`]:SV}), t0, Date.now()); }
     else {
       if (!LATE_OK.has(room.stage)){ setErr("errEnded"); ui.busy = false; return render(); }
       if (ps.length >= 18){ setErr("errFull"); ui.busy = false; return render(); }
@@ -726,7 +776,7 @@ async function joinRoom(){
       }
       const avi = ui.form.av;
       pid = rid();
-      await T.update(code, {[`players/${pid}`]:{name, av:avi, at:Date.now(), seen:Date.now()}});
+      learnClock(await T.update(code, {[`players/${pid}`]:{name, av:avi, at:SV, seen:SV}}), t0, Date.now());
     }
     await contentReady;
     enter(code, pid);
@@ -735,16 +785,20 @@ async function joinRoom(){
 }
 function enter(code, pid){
   me = {code, pid};
-  sessionStorage.setItem("cg:me", JSON.stringify(me));
+  ssSet("cg:me", JSON.stringify(me));
   ui.mode = "room"; ui.err = ""; S = null;
   history.replaceState(null, "", location.href.split(/[?#]/)[0] + "?room=" + code);
   connect();
 }
+let clockSynced = false;
 function connect(){
   if (unsub) unsub();
+  clockSynced = false;
   unsub = T.subscribe(me.code, st => {
     S = st;
     if (!st){ leave("errGone"); return; }
+    for (const j of outbox) if (j.code === me.code) S = applyUpdates(S, j.updates);   // keep changes the server hasn't confirmed yet
+    if (!clockSynced && P(me.pid)){ clockSynced = true; ping(); }
     render();
   });
   clearInterval(pingTimer);
@@ -752,15 +806,16 @@ function connect(){
 }
 function ping(){
   if (!me.code || !P(me.pid)) return;
-  const u = {[`players/${me.pid}/seen`]:Date.now()};
-  S = applyUpdates(S, u);
-  T.update(me.code, u).catch(() => {});
+  const key = `players/${me.pid}/seen`, t0 = Date.now();
+  S = applyUpdates(S, {[key]:nowS()});
+  T.update(me.code, {[key]:SV}).then(reply => learnClock(reply, t0, Date.now())).catch(() => {});
   render();
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
 function leave(msg = ""){
   if (unsub) unsub(); unsub = null; clearInterval(pingTimer);
-  sessionStorage.removeItem("cg:me");
+  ssDel("cg:me");
+  outbox = [];
   me = {code:null, pid:null}; S = null;
   ui.mode = "landing"; ui.err = msg; ui.revealStarted = ui.revealedFor = null; ui.animating = false;
   history.replaceState(null, "", location.href.split(/[?#]/)[0]);
@@ -779,7 +834,7 @@ function revealWinner(){
   const tally = tallies(), max = Math.max(0, ...Object.values(tally));
   const top = THEMES.filter(x => (tally[x.id] || 0) === max).map(x => x.id);
   const winner = top[Math.floor(Math.random() * top.length)];
-  commit({stage:"reveal", theme:winner, tie:top.length > 1 ? top : null, revealAt:Date.now()});
+  commit({stage:"reveal", theme:winner, tie:top.length > 1 ? top : null, revealAt:nowS()});
 }
 function pickPeople(n, exclude = []){
   const ps = players();
@@ -851,7 +906,7 @@ function act(a, arg){
       if (!ui.noteTo || !text) return;
       const el = document.querySelector('[data-keep="note"]'); if (el) el.value = "";
       ui.f.note = ""; const to = ui.noteTo; ui.noteTo = null;
-      commit({[`notes/${rid("n")}`]:{from:me.pid, to, text, t:Date.now()}});
+      commit({[`notes/${rid("n")}`]:{from:me.pid, to, text, t:nowS()}});
       toast(t("toastNote"));
       break;
     }
@@ -1241,7 +1296,7 @@ function tickTime(){
   const el = $("#stime"); if (!el) return;
   const min = S && STAGE_MIN[S.stage];
   if (!min || !S.stageAt){ el.textContent = ""; el.classList.remove("over"); return; }
-  const sec = Math.max(0, Math.floor((Date.now() - S.stageAt) / 1000));
+  const sec = Math.max(0, Math.floor((nowS() - S.stageAt) / 1000));
   el.textContent = t("timeOf", `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`, min);
   el.classList.toggle("over", sec > min * 60);
 }
@@ -1302,7 +1357,7 @@ const contentReady = loadContent();
   applyLang();
   sweepMine();
   const q = new URLSearchParams(location.search).get("room");
-  let saved = null; try { saved = JSON.parse(sessionStorage.getItem("cg:me")); } catch {}
+  const saved = safe(() => JSON.parse(ssGet("cg:me")));
   if (saved && saved.code && (!q || q.toUpperCase() === saved.code)){ await contentReady; me = saved; ui.mode = "room"; connect(); }
   else if (q){ ui.tab = "join"; ui.f.code = q.toUpperCase().slice(0, 4); }
   render();

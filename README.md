@@ -76,6 +76,9 @@ To test from your machine: `FIREBASE_URL=... FIREBASE_SERVICE_ACCOUNT='{...}' no
 ## Notes
 
 - Timing: each stage shows a soft timer in the header (vote 5 min, warm-up 7, deep dive 15, hot or not 8, closing 5). It turns orange when the group goes over. Nothing moves on its own.
+- Clocks: times that everyone shares (who is present, stage timers, when a room was created) use Firebase's server clock, so a laptop with the wrong time doesn't affect the room.
+- Connection drops: your clicks and votes stay on your screen and wait in a queue. They are sent in order as soon as the connection is back (you see "Back online"). A change the database rules refuse is dropped, the room reloads from the server and you see "That change couldn’t be saved."
+- Blocked browser storage (private windows, strict settings): the game still works. The only thing lost is rejoining after a refresh.
 - Host away: if the host has been gone for 2 minutes, anyone in the room sees "Take over as host".
 - Late joiners: new people can join at any point until the host finishes the session. They land on whatever step the group is on. After the session ends, only people already in the room can rejoin.
 - Deleting data: when the session ends, the host can choose "Delete room data". Rooms created from a browser are also deleted by that browser after 24 hours, the next time the site is opened there. Rooms that nobody deletes are removed by the daily cleanup Action (see above).
