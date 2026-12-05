@@ -24,7 +24,7 @@ Open `index.html` in two tabs of the same browser. Host in one, join with the co
 2. Build, Realtime Database, Create database. Pick a region close to most of the team.
 3. Open the Rules tab, paste the contents of `database.rules.json` (in this repo) and publish.
 
-   What these rules do: only valid 4-letter room codes can be read or written, and nobody can list all rooms. A room stops accepting changes 24 hours after it was created (it can still be deleted), and its creation time can't be changed. A room must have a host, a creation time and a valid stage. Stages, topics, answers, ratings, votes and player fields are checked, a room holds at most 18 players, and names and notes have length limits. Anyone who knows a room code can still read and write that room, so share codes only with your team.
+   What these rules do: only valid 4-letter room codes can be read or written, and nobody can list all rooms. A room stops accepting changes 24 hours after it was created (it can still be deleted), and its creation time can't be changed. A room must have a host, a creation time and a valid stage. Stages, topics, answers, ratings, votes and player fields are checked, and names and notes have length limits. The limit of 18 players per room is enforced by the app, not by the rules. Anyone who knows a room code can still read and write that room, so share codes only with your team.
 
    Keep the rules in the console and `database.rules.json` the same. If you change one, change the other. The topic ids in the rules must match the theme `id` values in `content.json`.
 4. Copy the database URL (looks like `https://your-project-default-rtdb.firebaseio.com`).
