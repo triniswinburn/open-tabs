@@ -1,0 +1,23 @@
+name: Check content
+
+on:
+  pull_request:
+    paths:
+      - content.json
+      - content.es.json
+      - scripts/check-translation.mjs
+      - index.html
+      - scripts/sync-fallback.mjs
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: The fallback in index.html must match content.json
+        run: node scripts/sync-fallback.mjs --check
+      - name: The Spanish content must line up with the English content
+        run: node scripts/check-translation.mjs

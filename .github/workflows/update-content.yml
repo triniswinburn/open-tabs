@@ -21,11 +21,13 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/update-content.mjs
+      - name: Sync the fallback copy in index.html
+        run: node scripts/sync-fallback.mjs
       - name: Open pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- content.json; then
+          if git diff --quiet -- content.json content.es.json index.html; then
             echo "No changes to propose."
             exit 0
           fi
@@ -33,7 +35,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add content.json
+          git add content.json content.es.json index.html
           git commit -m "Monthly content refresh"
           git push --force -u origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" \
