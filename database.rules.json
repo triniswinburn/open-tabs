@@ -1,0 +1,31 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/)",
+        ".write": "$room.matches(/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/) && (!newData.exists() || !data.exists() || now < data.child('created').val() + 86400000)",
+        ".validate": "newData.hasChildren(['hostId', 'created', 'stage'])",
+        "hostId": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "created": { ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())" },
+        "stage": { ".validate": "newData.isString() && newData.val().matches(/^(lobby|vote|reveal|warmup|deep|hot|closing|end)$/)" },
+        "expected": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 18" },
+        "theme": { ".validate": "newData.isString() && newData.val().matches(/^(ai|tech|lessons|learn|hot|adventure|recs|ideas)$/)" },
+        "players": {
+          "$pid": {
+            ".validate": "newData.hasChildren(['name', 'av'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
+            "av": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 18" },
+            "at": { ".validate": "newData.isNumber()" },
+            "seen": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "answers": { "$q": { "$pid": { ".validate": "newData.val() === 'a' || newData.val() === 'b'" } } },
+        "rates": { "$q": { "$pid": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" } } },
+        "votes": { "$pid": { "$theme": { ".validate": "newData.val() === true" } } },
+        "notes": { "$n": { "text": { ".validate": "newData.isString() && newData.val().length <= 140" } } },
+        "deep": { "follow": { "text": { ".validate": "newData.isString() && newData.val().length <= 160" } } }
+      }
+    }
+  }
+}

@@ -55,6 +55,9 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24
 .right{display:flex;justify-content:flex-end;align-items:center;gap:16px}
 .codechip{border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:999px;padding:6px 14px;font-size:.85rem;display:flex;gap:8px;align-items:center;backdrop-filter:blur(8px)}
 .codechip b{font-family:var(--display);font-weight:600;letter-spacing:.08em}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.7);padding:2px;backdrop-filter:blur(8px)}
+.lang button{border:0;background:none;border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:600;color:var(--muted);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .meter{display:grid;gap:5px;width:130px;font-size:.72rem;color:var(--muted)}
 .meter span{display:block;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
 .meter span i{display:block;height:100%;width:var(--p,0%);background:var(--accent);border-radius:6px;transition:width .8s cubic-bezier(.2,.8,.2,1),background-color .6s}
@@ -282,50 +285,202 @@ svg.cons .edge{fill:none;stroke:var(--accent);stroke-opacity:.55;stroke-linecap:
 const FIREBASE_URL = "https://open-tabs-tsc-default-rtdb.firebaseio.com";
 const DEMO = !FIREBASE_URL;
 
+/* ---------------- language ---------------- */
+let LANG = "en";
+try {
+  const saved = localStorage.getItem("cg:lang");
+  LANG = saved === "es" || saved === "en" ? saved : (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
+} catch {}
+/* Spanish animal names: [name for labels, name with article for sentences] */
+const ANIMAL_ES = [["Zorro","el zorro"],["Búho","el búho"],["Rana","la rana"],["Pingüino","el pingüino"],["Pulpo","el pulpo"],["Conejo","el conejo"],["Oso","el oso"],["Gato","el gato"],["Ballena","la ballena"],["Tortuga","la tortuga"],["Jirafa","la jirafa"],["Elefante","el elefante"],["Perro","el perro"],["León","el león"],["Panda","el panda"],["Cerdo","el cerdo"],["Koala","el koala"],["Pato","el pato"]];
+/* Texts. A value can be a string, a list or a function (for numbers and names). Missing Spanish texts fall back to English. */
+const STR = {
+en:{
+  language:"Language", metaDesc:"Open tabs: a conversation game for your team, played from anywhere.",
+  h1:"45 minutes of good ideas and good conversation.",
+  lede:"Vote on a topic, play a few rounds and let the talk flow. Everyone joins from their own laptop, from anywhere.",
+  tabHost:"Host a session", tabJoin:"Join with a code",
+  roomCode:"Room code", lookNone:"We couldn’t find a room with this code.", lookEnded:"This session has ended. Only people who were already in it can rejoin.", lookOk:"Room found. Animals that are taken are dimmed.",
+  yourName:"Your name", namePh:"How should we call you?",
+  howMany:"How many people are playing?", fewer:"Fewer people", more:"More people",
+  pickAnimal:"Pick your animal", taken:"Taken", takenTitle:n => `${n} is already taken`, youAre:a => `You’re ${a}.`,
+  createRoom:"Create room", joinRoom:"Join room",
+  demo:"Demo mode: sessions only sync between tabs of this browser. Add your Firebase URL in index.html to let people join from anywhere.",
+  errName:"Add your name first.",
+  errNet:"Couldn’t reach the server. Check your connection and try again.",
+  errCode:"Enter the room code from your host.",
+  errNoRoom:"We couldn’t find that room. Check the code with your host.",
+  errEnded:"This session has already ended, so new people can’t join. Ask your host to start a new room.",
+  errFull:"This room is full (18 people).",
+  errTakenAv:"Someone just picked that animal. We chose another one for you. Check it and join again.",
+  errGone:"That room doesn’t exist anymore.", roomDeleted:"Room deleted.",
+  toastLink:"Invite link copied", toastCode:"Room code copied", toastVotes:"Both votes are used. Click a topic you picked to take the vote back.",
+  toastNote:"Note sent", toastHost:"You are the host now", toastNet:"Connection hiccup. Check your network.",
+  toastDelete:"Couldn’t delete the room. Try again.", toastSummary:"Summary copied", toastTurn:"It’s your turn",
+  confirmDelete:"Delete this room and all its data for everyone?",
+  st_lobby:"Lobby", st_vote:"Vote", st_warmup:"Warm-up", st_deep:"Deep dive", st_hot:"Hot or not", st_closing:"Closing",
+  progress:"Session progress", team:"Team connection", room:"Room", copyCodeTitle:"Copy room code", hostTag:"host",
+  away:n => `${n} seems to be away.`, takeOver:"Take over as host", connecting:"Connecting…",
+  timeOf:(t, m) => `${t} of ${m} min`, consAria:"Connections between team members",
+  everyoneHere:"Everyone’s here.", waitingTeam:"Waiting for the team.",
+  shareCode:"Share this code, or send the invite link in your call chat.",
+  copyLink:"Copy invite link", copyCode:"Copy code", waiting:"Waiting", start:"Start session", willStart:n => `${n} will start the session.`,
+  plan:["Vote, 5 min","Warm-up, 7 min","Deep dive, 15 min","Hot or not, 8 min","Closing, 5 min"],
+  voteH:"What should we talk about?", voteSub:"Click a topic to give it a vote. Click again to take it back.",
+  votesLeft:n => `${n} ${n === 1 ? "vote" : "votes"} left`, haveVoted:(a, b) => `${a} of ${b} have voted`,
+  reveal:"Reveal the topic", waitReveal:n => `${n} reveals the topic when everyone has voted.`,
+  tieSpin:"It’s a tie. Spinning to decide…", counting:"Counting the votes…", teamChose:"The team chose", tieBadge:"It was a tie, so we spun.",
+  toWarm:"Start the warm-up", waitWarm:n => `${n} starts the warm-up.`,
+  pairOf:(i, n) => `Pair ${i} of ${n}`, whichOne:"Which one are you?", yourPick:"Your pick",
+  nNobody:"Nobody picked this time.", nSplit:"A perfect split. Each side, explain your choice.", nAgree:"Everyone agrees. Does anyone see it differently?", nSame:"Same pick. Nice.",
+  nOne:n => `${n} picked a different side. Can you tell us why?`, nMany:n => `${n} picked the less popular side. Can you tell us why?`,
+  pickedHint:(a, b) => `${a} of ${b} have picked. No pressure to answer, the host can show results anytime.`,
+  toDeep:"On to the deep dive", nextPair:"Next pair", showRes:"Show results", moves:n => `${n} moves things along.`,
+  mode_spark:"Spark", mode_all:"Everyone",
+  newCard:"Get a new card", newCardShort:"New card", toHotBtn:"Go to Hot or not", doneNext:"Done, next card", nextCard:"Next card", you:"You",
+  everyoneAnswers:"Everyone answers", oneSentence:"One sentence each. Whoever finishes picks the next voice.",
+  answering:"Answering now", yourTurn:"Your turn. Answer out loud, then pass the spark.", listen:n => `Listen to ${n}. The spark may come to you next.`,
+  pass:"Pass the spark", choosing:"Choosing who goes next", pickSomeone:"Pick someone you want to hear more from.", isChoosing:n => `${n} is choosing. It could be you.`,
+  followLbl:"Add a follow-up question (optional)", followPh:"For example: how did you solve it?",
+  passedTo:n => `${n} passed the spark to`, someone:"Someone", sparkYours:"The spark is yours. Answer out loud.", listenLater:n => `Listen to ${n}. Keep your questions for later.`, yourTake:"What’s your take?",
+  dsteps:["Answer","Pass the spark","Follow-up"], dstepsAria:"Steps in this card",
+  hostControls:"Host controls", skipCard:"Skip to next card", skipHot:"Skip to Hot or not", cardOf:(a, b) => `Card ${a} of ${b}`,
+  rNobody:"Nobody rated this one.", rOne:"Only one rating this time.", rSame:n => `Everyone gave a ${n}. Can anyone argue the other side?`,
+  rSpread:(a, na, x, b, nb, y) => `${a} gave ${x}. ${b} gave ${y}. Can you explain your ratings?`, rAgree:"The team mostly agrees. Who can argue the other side?",
+  rateAria:n => `Rate ${n} of 5`, statementOf:(i, n) => `Statement ${i} of ${n}`, avg:"team average", scaleNot:"Not", scaleHot:"Hot",
+  ratedHint:(a, b) => `${a} of ${b} have rated. Pick a number from 1 (not) to 5 (hot).`,
+  toClosingBtn:"Go to the closing", nextStatement:"Next statement", skipClosing:"Skip to the closing",
+  sayThanks:"Say thanks.", thanksSub:"Write one short line to a teammate. Thank them for something they did or taught you.", notePh:"What would you like to say?", sendNote:"Send note",
+  to:n => `To ${n}`, from:n => `From ${n}`, finish:"Finish the session",
+  wrap:"That’s a wrap.",
+  sumSub:(th, p, c, s, n) => `${th}: ${p} ${p === 1 ? "person" : "people"}, ${c} ${c === 1 ? "card" : "cards"}, ${s} ${s === 1 ? "spark" : "sparks"} passed and ${n} thank-you ${n === 1 ? "note" : "notes"}.`,
+  copySummary:"Copy summary", leave:"Leave room", deleteData:"Delete room data", screenshot:"Take a screenshot to remember this one.",
+  sumText:(th, p, c, s, n) => `Open tabs: ${th}\n${p} ${p === 1 ? "person" : "people"}, ${c} ${c === 1 ? "card" : "cards"}, ${s} ${s === 1 ? "spark" : "sparks"}, ${n} ${n === 1 ? "note" : "notes"}`,
+  and:" and ", theAnimal:a => `the ${a}`,
+  b_storyteller:"The storyteller", b_storyteller_d:"Spoke the most",
+  b_curious:"The curious one", b_curious_d:"Asked the follow-up questions",
+  b_wild:"The wild card", b_wild_d:"Often picked the other side",
+  b_connector:"The connector", b_connector_d:"Kept the spark moving",
+  b_mvp:"The MVP", b_mvp_d:"Got the most thanks",
+  b_cheer:"The cheerleader", b_cheer_d:"Wrote the most thank-you notes",
+  b_calm:"The calm one", b_calm_d:"Kept the team relaxed"
+},
+es:{
+  language:"Idioma", metaDesc:"Open tabs: un juego de conversación para tu equipo, jugado desde cualquier lugar.",
+  h1:"45 minutos de buenas ideas y buena conversación.",
+  lede:"Voten un tema, jueguen unas rondas y dejen que la conversación fluya. Cada persona entra desde su propio computador, desde donde esté.",
+  tabHost:"Crear una sesión", tabJoin:"Unirse con un código",
+  roomCode:"Código de sala", lookNone:"No encontramos una sala con este código.", lookEnded:"Esta sesión terminó. Solo pueden volver a entrar quienes ya estaban en ella.", lookOk:"Sala encontrada. Los animales ya elegidos aparecen atenuados.",
+  yourName:"Tu nombre", namePh:"¿Cómo te decimos?",
+  howMany:"¿Cuántas personas juegan?", fewer:"Menos personas", more:"Más personas",
+  pickAnimal:"Elige tu animal", taken:"Ocupado", takenTitle:n => `${n} ya está elegido`, youAre:a => `Eres ${a}.`,
+  createRoom:"Crear sala", joinRoom:"Unirse a la sala",
+  demo:"Modo demo: las sesiones solo se sincronizan entre pestañas de este navegador. Agrega tu URL de Firebase en index.html para que la gente pueda unirse desde cualquier lugar.",
+  errName:"Primero escribe tu nombre.",
+  errNet:"No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+  errCode:"Escribe el código de sala que te compartió quien organiza la sesión.",
+  errNoRoom:"No encontramos esa sala. Revisa el código con quien organiza la sesión.",
+  errEnded:"Esta sesión ya terminó, así que no pueden entrar más personas. Pide que se cree una sala nueva.",
+  errFull:"Esta sala está llena (18 personas).",
+  errTakenAv:"Alguien acaba de elegir ese animal. Te asignamos otro. Revísalo y vuelve a unirte.",
+  errGone:"Esa sala ya no existe.", roomDeleted:"Sala eliminada.",
+  toastLink:"Enlace de invitación copiado", toastCode:"Código de sala copiado", toastVotes:"Ya usaste tus dos votos. Haz clic en un tema que elegiste para quitar el voto.",
+  toastNote:"Nota enviada", toastHost:"Ahora tú conduces la sesión", toastNet:"Problema de conexión. Revisa tu red.",
+  toastDelete:"No pudimos eliminar la sala. Inténtalo de nuevo.", toastSummary:"Resumen copiado", toastTurn:"Es tu turno",
+  confirmDelete:"¿Eliminar esta sala y todos sus datos para todas las personas?",
+  st_lobby:"Sala", st_vote:"Votación", st_warmup:"Calentamiento", st_deep:"A fondo", st_hot:"Hot or not", st_closing:"Cierre",
+  progress:"Progreso de la sesión", team:"Conexión del equipo", room:"Sala", copyCodeTitle:"Copiar código de sala", hostTag:"host",
+  away:n => `${n} parece estar ausente.`, takeOver:"Tomar el control de la sesión", connecting:"Conectando…",
+  timeOf:(t, m) => `${t} de ${m} min`, consAria:"Conexiones entre las personas del equipo",
+  everyoneHere:"Ya está todo el equipo.", waitingTeam:"Esperando al equipo.",
+  shareCode:"Comparte este código o envía el enlace de invitación por el chat de la llamada.",
+  copyLink:"Copiar enlace de invitación", copyCode:"Copiar código", waiting:"Esperando", start:"Iniciar sesión", willStart:n => `${n} iniciará la sesión.`,
+  plan:["Votación, 5 min","Calentamiento, 7 min","A fondo, 15 min","Hot or not, 8 min","Cierre, 5 min"],
+  voteH:"¿De qué conversamos?", voteSub:"Haz clic en un tema para darle un voto. Haz clic otra vez para quitarlo.",
+  votesLeft:n => `${n} ${n === 1 ? "voto restante" : "votos restantes"}`, haveVoted:(a, b) => `${a} de ${b} ya votaron`,
+  reveal:"Revelar el tema", waitReveal:n => `${n} revelará el tema cuando todo el equipo haya votado.`,
+  tieSpin:"Hay empate. Girando para decidir…", counting:"Contando los votos…", teamChose:"El equipo eligió", tieBadge:"Hubo empate, así que giramos.",
+  toWarm:"Empezar el calentamiento", waitWarm:n => `${n} empieza el calentamiento.`,
+  pairOf:(i, n) => `Par ${i} de ${n}`, whichOne:"¿Cuál eres tú?", yourPick:"Tu elección",
+  nNobody:"Nadie eligió esta vez.", nSplit:"Empate perfecto. Cada lado, expliquen su elección.", nAgree:"Todos coinciden. ¿Alguien lo ve distinto?", nSame:"Misma elección. Qué bien.",
+  nOne:n => `${n} eligió el otro lado. ¿Nos cuentas por qué?`, nMany:n => `${n} eligieron el lado menos popular. ¿Nos cuentan por qué?`,
+  pickedHint:(a, b) => `${a} de ${b} ya eligieron. Sin presión: quien conduce puede mostrar los resultados cuando quiera.`,
+  toDeep:"Pasar a la parte a fondo", nextPair:"Siguiente par", showRes:"Mostrar resultados", moves:n => `${n} hace avanzar la sesión.`,
+  mode_spark:"Chispa", mode_all:"Todos",
+  newCard:"Pedir otra carta", newCardShort:"Otra carta", toHotBtn:"Ir a Hot or not", doneNext:"Listo, siguiente carta", nextCard:"Siguiente carta", you:"Tú",
+  everyoneAnswers:"Responden todos", oneSentence:"Una frase cada quien. Quien termine elige la siguiente voz.",
+  answering:"Responde ahora", yourTurn:"Tu turno. Responde en voz alta y luego pasa la chispa.", listen:n => `Escucha a ${n}. La chispa podría llegar a ti después.`,
+  pass:"Pasar la chispa", choosing:"Eligiendo quién sigue", pickSomeone:"Elige a alguien a quien quieras escuchar más.", isChoosing:n => `${n} está eligiendo. Podrías ser tú.`,
+  followLbl:"Agrega una pregunta de seguimiento (opcional)", followPh:"Por ejemplo: ¿cómo lo resolviste?",
+  passedTo:n => `${n} pasó la chispa a`, someone:"Alguien", sparkYours:"La chispa es tuya. Responde en voz alta.", listenLater:n => `Escucha a ${n}. Guarda tus preguntas para después.`, yourTake:"¿Qué opinas?",
+  dsteps:["Responder","Pasar la chispa","Seguimiento"], dstepsAria:"Pasos de esta carta",
+  hostControls:"Controles del host", skipCard:"Saltar a la siguiente carta", skipHot:"Saltar a Hot or not", cardOf:(a, b) => `Carta ${a} de ${b}`,
+  rNobody:"Nadie calificó esta.", rOne:"Solo hubo una calificación esta vez.", rSame:n => `Todos pusieron ${n}. ¿Alguien puede defender la postura contraria?`,
+  rSpread:(a, na, x, b, nb, y) => `${a} ${na > 1 ? "pusieron" : "puso"} ${x}. ${b} ${nb > 1 ? "pusieron" : "puso"} ${y}. ¿Nos explican sus calificaciones?`, rAgree:"El equipo está casi de acuerdo. ¿Quién puede defender la otra postura?",
+  rateAria:n => `Calificar ${n} de 5`, statementOf:(i, n) => `Afirmación ${i} de ${n}`, avg:"promedio del equipo", scaleNot:"Frío", scaleHot:"Caliente",
+  ratedHint:(a, b) => `${a} de ${b} ya calificaron. Elige un número del 1 (frío) al 5 (caliente).`,
+  toClosingBtn:"Ir al cierre", nextStatement:"Siguiente afirmación", skipClosing:"Saltar al cierre",
+  sayThanks:"Da las gracias.", thanksSub:"Escribe una línea corta a alguien del equipo. Agradécele algo que hizo o que te enseñó.", notePh:"¿Qué te gustaría decir?", sendNote:"Enviar nota",
+  to:n => `Para ${n}`, from:n => `De ${n}`, finish:"Terminar la sesión",
+  wrap:"Y eso es todo.",
+  sumSub:(th, p, c, s, n) => `${th}: ${p} ${p === 1 ? "persona" : "personas"}, ${c} ${c === 1 ? "carta" : "cartas"}, ${s} ${s === 1 ? "chispa pasada" : "chispas pasadas"} y ${n} ${n === 1 ? "nota" : "notas"} de agradecimiento.`,
+  copySummary:"Copiar resumen", leave:"Salir de la sala", deleteData:"Eliminar datos de la sala", screenshot:"Toma una captura de pantalla para recordar esta sesión.",
+  sumText:(th, p, c, s, n) => `Open tabs: ${th}\n${p} ${p === 1 ? "persona" : "personas"}, ${c} ${c === 1 ? "carta" : "cartas"}, ${s} ${s === 1 ? "chispa" : "chispas"}, ${n} ${n === 1 ? "nota" : "notas"}`,
+  and:" y ", theAnimal:a => a,
+  b_storyteller:"Cuentacuentos", b_storyteller_d:"Habló más que nadie",
+  b_curious:"Mente curiosa", b_curious_d:"Hizo las preguntas de seguimiento",
+  b_wild:"Comodín", b_wild_d:"Casi siempre eligió el otro lado",
+  b_connector:"Puente", b_connector_d:"Mantuvo viva la chispa",
+  b_mvp:"MVP", b_mvp_d:"Recibió más agradecimientos",
+  b_cheer:"Buena onda", b_cheer_d:"Escribió más notas de agradecimiento",
+  b_calm:"Calma total", b_calm_d:"Mantuvo al equipo tranquilo"
+}
+};
+const t = (k, ...a) => { const v = STR[LANG][k] ?? STR.en[k]; return typeof v === "function" ? v(...a) : v; };
+
 /* ---------------- content ---------------- */
+/* fallback:start (generated by scripts/sync-fallback.mjs from content.json, do not edit by hand) */
 let THEMES = [   /* fallback copy. The live content is loaded from content.json */
   {id:"ai", name:"AI at work", tag:"How we use it, and what we learn",
-   pairs:[["AI writes the first draft","I write the first draft"],["Ask AI first","Search the web first"],["Trust the answer","Always double-check"],["AI for ideas","AI for boring tasks"],["Chat with AI","Automate with AI"]],
-   deep:["What is one task AI does for you now that you used to do by hand?","What is the best prompt or trick you have learned? Share it with us.","When did AI give you a wrong answer? How did you notice?","What would you never let AI do for you, even if it could?","Which AI tool do you use that most of us may not know?","How do you think AI will change your job in two years?","What is one thing you would automate tomorrow if you could?","What is a task you tried with AI that did not work at all?","How do you check that an AI answer is right?","What would make you trust AI more at work?","What is the most fun thing you have done with AI?","What is one AI skill you want to get better at?"],
-   hot:["Most AI agents today are impressive demos, not reliable products.","In five years, most first drafts of code, docs and designs will come from AI.","Open models will beat closed models for most business uses.","AI will make junior roles harder to find, not easier.","Rules and regulation will shape AI more than technology will.","We should always say when AI helped write something."]},
+   pairs:[["Ask AI first","Search the web first"],["Trust the answer","Always double-check"],["AI for ideas","AI for boring tasks"],["Chat with AI","Automate with AI"],["One AI tool for everything","A different tool for each job"]],
+   deep:["Which AI tool do you use that most of us may not know?","How do you think AI will change your job in two years?","What is one thing you would automate tomorrow if you could?","What is a task you tried with AI that did not work at all?","How do you check that an AI answer is right?","What would make you trust AI more at work?","What is the most fun thing you have done with AI?","What is one AI skill you want to get better at?","Which AI task takes you longer to check than to do yourself?","If an AI agent joined our team, what job would you hand it first?","How has AI changed the way you review work from teammates?","What one rule would you set for how our team uses AI?"],
+   hot:["AI will make junior roles harder to find, not easier.","Rules and regulation will shape AI more than technology will.","We should always say when AI helped write something.","AI saves time on writing but costs time on reviewing.","Managing an AI agent is a lot like managing a new hire.","Small AI models will be enough for most of our daily tasks."]},
   {id:"tech", name:"Tech we love", tag:"Tools, gadgets and tricks",
-   pairs:[["Dark mode","Light mode"],["Keyboard shortcuts","Mouse and menus"],["One big screen","Two or more screens"],["Early adopter","Wait for version two"],["Phone","Laptop"]],
-   deep:["What is the one app or tool you could not work without?","What is a keyboard shortcut or small trick that saves you time?","What is the best piece of tech you ever bought?","What old technology do you miss?","What new technology are you most excited about right now?","What tool did you try and then stop using? Why?","What is one tech trend you think is overhyped?","What gadget on your desk would you miss the most?","How do you use tech to stay focused?","What setting or feature do you think too few people use?","What is the best tech purchase you made for under 50 dollars?","What tool or app do you wish existed?"],
-   hot:["Most dashboards are built once and never used again.","Most companies should buy tools, not build them.","Real-time collaboration tools have made us worse at deep work.","Most security problems are people problems, not technical problems.","Dark mode is better for everything.","We have too many tools and not enough habits."]},
+   pairs:[["Keyboard shortcuts","Mouse and menus"],["One big screen","Two or more screens"],["Early adopter","Wait for version two"],["Phone","Laptop"],["Notes app","Pen and paper"]],
+   deep:["What new technology are you most excited about right now?","What tool did you try and then stop using? Why?","What is one tech trend you think is overhyped?","What gadget on your desk would you miss the most?","How do you use tech to stay focused?","What setting or feature do you think too few people use?","What is the best tech purchase you made for under 50 dollars?","What tool or app do you wish existed?","What tool do you use in a way its makers probably did not plan?","What small tech annoyance would you fix for everyone tomorrow?","How do you keep your files and notes easy to find?","Which notification do you actually enjoy getting?"],
+   hot:["Most security problems are people problems, not technical problems.","Dark mode is better for everything.","We have too many tools and not enough habits.","Foldable phones will never become normal.","Most apps send far too many notifications.","Talking to our devices will replace typing for many daily tasks."]},
   {id:"lessons", name:"Lessons from work", tag:"Mistakes, fixes and what we learned",
    pairs:[["Learn by doing","Learn by watching"],["Move fast","Plan carefully"],["Ask for help early","Try alone first"],["Feedback right away","Feedback in writing"],["Learn from mistakes","Learn from wins"]],
-   deep:["What is a work mistake that taught you a lot?","What is the best advice you got early in your career?","When did asking for help change the result of a project?","Which project did not go as planned? What would you do differently?","What feedback was hard to hear but turned out to be right?","What would you tell a new teammate on their first day?","What is a skill you wish you had learned sooner?","What is a habit that made you better at your job?","When did you say no, and it turned out to be the right call?","What did you learn from a teammate who is very different from you?","What is a lesson you keep having to learn again?","What would you do differently in your first year at work?"],
-   hot:["Technical debt is mostly a communication problem, not a code problem.","Estimating work in hours or points is mostly guessing.","A good prototype is worth more than a good spec.","Failing fast is only useful if you write down what you learned.","Most project delays start in the first week.","The best feedback is a little uncomfortable."]},
+   deep:["When did asking for help change the result of a project?","Which project did not go as planned? What would you do differently?","What feedback was hard to hear but turned out to be right?","What would you tell a new teammate on their first day?","What is a skill you wish you had learned sooner?","What is a habit that made you better at your job?","When did you say no, and it turned out to be the right call?","What did you learn from a teammate who is very different from you?","What is a lesson you keep having to learn again?","What would you do differently in your first year at work?","What did you once overbuild that you wish you had kept simple?","When did a clear handoff save a project, or a missing one hurt it?"],
+   hot:["A good prototype is worth more than a good spec.","Failing fast is only useful if you write down what you learned.","Most project delays start in the first week.","The best feedback is a little uncomfortable.","Most mistakes repeat because nobody reviews them together.","Clear ownership matters more than a clear plan."]},
   {id:"learn", name:"Learning and skills", tag:"How we keep growing",
    pairs:[["Video course","Book or article"],["Go deep on one thing","Learn many things a little"],["Learn alone","Learn in a group"],["Teach others","Learn from others"],["Short daily practice","Long focused sessions"]],
-   deep:["What is the last thing you learned that made you proud?","What is the best course, book, video or podcast you found for work?","What skill do you want to learn this year?","How do you learn something new fast?","Who at work taught you something important?","What do you know well enough to teach in ten minutes?","What topic could you read about for hours?","What is something you taught yourself that surprised you?","What is the hardest thing you have learned so far?","What do you do when you feel stuck while learning?","Which mentor or teacher do you still think about?","What would you learn if you had a month off?"],
-   hot:["Most work training is a waste of time.","You learn more from a bad project than from a good course.","Everyone at work should learn a little coding.","Writing well will matter more than coding well in ten years.","Teaching a topic is the fastest way to learn it.","A portfolio of real work matters more than certificates."]},
+   deep:["What skill do you want to learn this year?","How do you learn something new fast?","Who at work taught you something important?","What do you know well enough to teach in ten minutes?","What topic could you read about for hours?","What is something you taught yourself that surprised you?","What is the hardest thing you have learned so far?","What do you do when you feel stuck while learning?","Which mentor or teacher do you still think about?","What would you learn if you had a month off?","How has AI changed the way you learn new things?","What skill do you use every day that you never formally learned?"],
+   hot:["Everyone at work should learn a little coding.","Writing well will matter more than coding well in ten years.","Teaching a topic is the fastest way to learn it.","A portfolio of real work matters more than certificates.","Knowing what to ask matters more than knowing the answer.","Learning with AI helps you finish faster but remember less."]},
   {id:"hot", name:"Hot takes", tag:"Strong opinions about work and tech",
-   pairs:[["Shorter meetings","Meetings are fine"],["Camera on","Camera optional"],["Email","Chat"],["Remote first","Office first"],["Documents","Slides"]],
-   deep:["What is a work opinion that many people disagree with?","Which tech trend do you think is overhyped?","What meeting habit would you remove today?","What is one rule at work that you would change?","What did you change your mind about in the last year?","What is the best way to give feedback, in your view?","Which buzzword would you ban?","What popular work advice do you think is wrong?","What small thing annoys you at work?","What tradition at work would you happily end?","What trend do you secretly like, even if it is not cool?","What is the most overrated skill at work?"],
-   hot:["Most meetings should be an email.","Cameras on make meetings better.","Product teams ship too many features and fix too few problems.","Slides are a bad way to share ideas.","Open-plan offices are bad for focus.","Chat is where good ideas go to disappear."]},
+   pairs:[["Camera on","Camera optional"],["Email","Chat"],["Remote first","Office first"],["Documents","Slides"],["Long messages","Short messages"]],
+   deep:["What is one rule at work that you would change?","What did you change your mind about in the last year?","What is the best way to give feedback, in your view?","Which buzzword would you ban?","What popular work advice do you think is wrong?","What small thing annoys you at work?","What tradition at work would you happily end?","What trend do you secretly like, even if it is not cool?","What is the most overrated skill at work?","Which best practice do you quietly ignore?","What work habit do you think AI will make less useful?","What is one thing your team should stop measuring?"],
+   hot:["Slides are a bad way to share ideas.","Open-plan offices are bad for focus.","Chat is where good ideas go to disappear.","The AI hype will cool down within two years.","Status updates are mostly written for the writer, not the reader.","Every team should have one meeting free day each week."]},
   {id:"adventure", name:"Adventures", tag:"Trips, challenges and new places",
    pairs:[["Beach","Mountains"],["Plan every detail","Go with the flow"],["Big city trip","Nature trip"],["Try the local food","Find food you know"],["Travel alone","Travel with a group"]],
-   deep:["What is the best trip you have ever taken?","What is the most unusual place you have visited?","What is one place you really want to see?","What is the most adventurous thing you have done?","What is the best travel tip you can share?","What food did you try while traveling that surprised you?","If our team could take a trip together, where would you go?","What is your favorite place to go back to?","What was your biggest travel mishap?","What would you pack if you could only take one bag?","What is the best meal you had on a trip?","What local custom did you love discovering?"],
-   hot:["Planning a trip is half the fun.","The best trips are the ones that go wrong.","Solo travel teaches you more than group travel.","Staying in one place beats visiting five cities in five days.","Tourist spots are popular for a reason.","Everyone should live in another country for a year."]},
+   deep:["What is the most unusual place you have visited?","What is one place you really want to see?","What is the most adventurous thing you have done?","What is the best travel tip you can share?","What food did you try while traveling that surprised you?","If our team could take a trip together, where would you go?","What is your favorite place to go back to?","What was your biggest travel mishap?","What would you pack if you could only take one bag?","What is the best meal you had on a trip?","What local custom did you love discovering?","What small detour on a trip turned into your best memory?"],
+   hot:["The best trips are the ones that go wrong.","Solo travel teaches you more than group travel.","Staying in one place beats visiting five cities in five days.","Tourist spots are popular for a reason.","Everyone should live in another country for a year.","A trip without your phone would be a better trip."]},
   {id:"recs", name:"Recommendations", tag:"Books, shows, podcasts and more",
-   pairs:[["Book","Movie"],["Podcast","Playlist"],["Binge a series","Watch one film"],["Read the book first","Watch the movie first"],["Audiobook","Paper book"]],
-   deep:["What book would you recommend to this team?","What podcast or channel do you follow, for work or for fun?","What show or movie did you enjoy lately?","What is a game you love?","What is the best thing you read or watched this year?","What music or playlist helps you focus?","What small app or website do you think everyone should know?","What song do you never skip?","What book have you read more than once?","What documentary or video taught you something new?","What is a hidden gem you want more people to know about?","What do you watch or listen to when you need to relax?"],
-   hot:["The book is almost always better than the movie.","Most series should end one season earlier.","Audiobooks count as reading.","Background music helps you focus.","Nobody needs more than one streaming service.","Rewatching your favorites beats trying something new."]},
+   pairs:[["Podcast","Playlist"],["Binge a series","Watch one film"],["Read the book first","Watch the movie first"],["Audiobook","Paper book"],["Read the reviews","Go in blind"]],
+   deep:["What show or movie did you enjoy lately?","What is a game you love?","What is the best thing you read or watched this year?","What music or playlist helps you focus?","What small app or website do you think everyone should know?","What song do you never skip?","What book have you read more than once?","What documentary or video taught you something new?","What is a hidden gem you want more people to know about?","What do you watch or listen to when you need to relax?","What video or article changed how you think about your work?","What game or show would you pick for our team to enjoy together?"],
+   hot:["Audiobooks count as reading.","Background music helps you focus.","Nobody needs more than one streaming service.","Rewatching your favorites beats trying something new.","Long podcasts are better than short ones.","Playing games together is a great way for coworkers to bond."]},
   {id:"ideas", name:"Ideas and innovation", tag:"What if, and what is next",
    pairs:[["Big idea, long time","Small idea, fast"],["Invent something new","Improve something old"],["Brainstorm together","Think alone first"],["Prototype first","Research first"],["Follow the data","Follow your instinct"]],
-   deep:["What problem at work would you love to solve?","If you had a free week to build anything, what would you build?","Which product or service do you think is really well designed?","Which process on our team could be much simpler?","Which technology do you think will change the world in ten years?","What is a bold idea you have never shared?","What would help our team work better together?","What is the best idea you ever had that went nowhere?","What everyday thing would you redesign?","Who is the most creative person you know? What do they do?","What would you invent to make Mondays better?","What idea from another industry could we borrow?"],
-   hot:["Constraints make people more creative, not less.","Thinking alone first beats brainstorming as a group.","Most good ideas are small improvements, not big inventions.","The best ideas sound obvious once someone says them.","Following the data too closely kills bold ideas.","Every team should get a free week each quarter to try wild ideas."]}
+   deep:["Which product or service do you think is really well designed?","Which process on our team could be much simpler?","Which technology do you think will change the world in ten years?","What is a bold idea you have never shared?","What would help our team work better together?","What is the best idea you ever had that went nowhere?","What everyday thing would you redesign?","Who is the most creative person you know? What do they do?","What would you invent to make Mondays better?","What idea from another industry could we borrow?","What would you build if building cost almost nothing?","What idea would you test this week if nobody had to approve it?"],
+   hot:["Most good ideas are small improvements, not big inventions.","The best ideas sound obvious once someone says them.","Following the data too closely kills bold ideas.","Every team should get a free week each quarter to try wild ideas.","Cheap prototypes have made big plans less useful.","The best idea in the room often comes from the quietest person."]}
 ];
+/* fallback:end */
+let THEMES_EN = THEMES, THEMES_ES = null;   /* THEMES always holds the language the player picked */
 const HOT_N = 5;
 const THEME = id => THEMES.find(t => t.id === id);
 const ROUNDS = 6, MODES = ["spark","spark","spark","spark","all","spark"];
 const LATE_OK = new Set(["lobby","vote","reveal","warmup","deep","hot","closing"]);
-const MODE = {
-  spark:{label:"Spark", hint:"Answer, then pass the spark to someone with a follow-up question."},
-  all:{label:"Everyone", hint:"One sentence each. Whoever finishes picks the next voice."}
-};
-const STAGES = [["lobby","Lobby"],["vote","Vote"],["warmup","Warm-up"],["deep","Deep dive"],["hot","Hot or not"],["closing","Closing"]];
+const STAGES = ["lobby","vote","warmup","deep","hot","closing"];
 const STAGE_MIN = {vote:5, reveal:5, warmup:7, deep:15, hot:8, closing:5};
 const STAGE_IDX = {lobby:0,vote:1,reveal:1,warmup:2,deep:3,hot:4,closing:5,end:6};
 const ANIMALS = [
@@ -362,20 +517,35 @@ function validContent(j){
     && Array.isArray(t.deep) && t.deep.length >= ROUNDS + 2 && t.deep.every(x => okStr(x, 200))
     && Array.isArray(t.hot) && t.hot.length >= HOT_N + 1 && t.hot.every(x => okStr(x, 200)));
 }
+async function fetchJSON(url){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 3500);
+  try { const r = await fetch(url, {cache:"no-cache", signal:ctl.signal}); return r.ok ? await r.json() : null; }
+  catch { return null; }
+  finally { clearTimeout(timer); }
+}
+/* Spanish items must line up one by one with the English ones, because players in different languages share the same game state by position. */
+const aligned = (es, en) => es.themes.every((t, i) => ["pairs", "deep", "hot"].every(k => t[k].length === en[i][k].length));
 async function loadContent(){
-  try {
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 3500);
-    const r = await fetch("content.json", {cache:"no-cache", signal:ctl.signal});
-    clearTimeout(timer);
-    if (!r.ok) return;
-    const j = await r.json();
-    if (validContent(j)) THEMES = j.themes;
-  } catch {}
+  const [en, es] = await Promise.all([fetchJSON("content.json"), fetchJSON("content.es.json")]);
+  if (validContent(en)) THEMES_EN = en.themes;
+  if (validContent(es) && aligned(es, THEMES_EN)) THEMES_ES = es.themes;
+  applyLang();
+}
+function applyLang(){
+  THEMES = LANG === "es" && THEMES_ES ? THEMES_ES : THEMES_EN;
+  document.documentElement.lang = LANG;
+  const d = document.querySelector('meta[name="description"]'); if (d) d.content = t("metaDesc");
+}
+function setLang(l){
+  if (l !== "en" && l !== "es") return;
+  LANG = l; try { localStorage.setItem("cg:lang", l); } catch {}
+  applyLang(); render();
 }
 
 /* ---------------- visual atoms ---------------- */
 const shape = i => { const a = ANIMALS[i % 18]; return `<circle cx="16" cy="16" r="16" fill="${a.color}"/><g transform="translate(16 16) scale(.7) translate(-16 -16)" fill="none" stroke="#1C1A2B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${a.svg}</g>`; };
-const animalName = i => ANIMALS[i % 18].name;
+const animalName = i => LANG === "es" ? ANIMAL_ES[i % 18][0] : ANIMALS[i % 18].name;
+const animalThe = i => LANG === "es" ? ANIMAL_ES[i % 18][1] : t("theAnimal", ANIMALS[i % 18].name);
 const av = (i, px = 28) => `<svg class="av" viewBox="0 0 32 32" width="${px}" height="${px}" style="color:${COLORS[i % 18]}" role="img" aria-label="${animalName(i)}">${shape(i)}</svg>`;
 const GLYPHS = [
   '<circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="6"/>',
@@ -481,7 +651,7 @@ function commit(updates){
   if (updates.stage && STAGE_IDX[updates.stage] !== STAGE_IDX[S?.stage]) updates = {...updates, stageAt:Date.now(), ...(updates.stage === "end" ? {endedAt:Date.now()} : {})};
   S = applyUpdates(S, updates);
   render();
-  T.update(me.code, updates).catch(() => toast("Connection hiccup. Check your network."));
+  T.update(me.code, updates).catch(() => toast(t("toastNet")));
 }
 
 /* ---------------- room lifecycle ---------------- */
@@ -519,7 +689,7 @@ async function lookupRoom(){
 }
 async function createRoom(){
   const f = ui.f;
-  if (!f.name.trim()) return setErr("Add your name first.");
+  if (!f.name.trim()) return setErr("errName");
   ui.busy = true; setErr("");
   try {
     let code = makeCode();
@@ -529,29 +699,29 @@ async function createRoom(){
     rememberRoom(code);
     await contentReady;
     enter(code, pid);
-  } catch { setErr("Couldn’t reach the server. Check your connection and try again."); }
+  } catch { setErr("errNet"); }
   ui.busy = false; render();
 }
 async function joinRoom(){
   const f = ui.f, code = f.code.trim().toUpperCase();
-  if (!code) return setErr("Enter the room code from your host.");
-  if (!f.name.trim()) return setErr("Add your name first.");
+  if (!code) return setErr("errCode");
+  if (!f.name.trim()) return setErr("errName");
   ui.busy = true; setErr("");
   try {
     const room = await T.get(code);
-    if (!room || !room.hostId){ setErr("We couldn’t find that room. Check the code with your host."); ui.busy = false; return render(); }
+    if (!room || !room.hostId){ setErr("errNoRoom"); ui.busy = false; return render(); }
     const name = f.name.trim().slice(0, 20), ps = Object.entries(room.players || {});
     const again = ps.find(([, p]) => p.name.toLowerCase() === name.toLowerCase());
     let pid;
     if (again){ pid = again[0]; await T.update(code, {[`players/${pid}/seen`]:Date.now()}); }
     else {
-      if (!LATE_OK.has(room.stage)){ setErr("This session has already ended, so new people can’t join. Ask your host to start a new room."); ui.busy = false; return render(); }
-      if (ps.length >= 18){ setErr("This room is full (18 people)."); ui.busy = false; return render(); }
+      if (!LATE_OK.has(room.stage)){ setErr("errEnded"); ui.busy = false; return render(); }
+      if (ps.length >= 18){ setErr("errFull"); ui.busy = false; return render(); }
       const taken = ps.map(([, p]) => p.av);
       if (taken.includes(ui.form.av)){
         ui.taken = taken; ui.room = {code, ok:true};
         ui.form.av = ALL_AV.find(i => !taken.includes(i)) ?? ui.form.av;
-        setErr("Someone just picked that animal. We chose another one for you. Check it and join again.");
+        setErr("errTakenAv");
         ui.busy = false; return render();
       }
       const avi = ui.form.av;
@@ -560,7 +730,7 @@ async function joinRoom(){
     }
     await contentReady;
     enter(code, pid);
-  } catch { setErr("Couldn’t reach the server. Check your connection and try again."); }
+  } catch { setErr("errNet"); }
   ui.busy = false; render();
 }
 function enter(code, pid){
@@ -574,7 +744,7 @@ function connect(){
   if (unsub) unsub();
   unsub = T.subscribe(me.code, st => {
     S = st;
-    if (!st){ leave("That room doesn’t exist anymore."); return; }
+    if (!st){ leave("errGone"); return; }
     render();
   });
   clearInterval(pingTimer);
@@ -603,11 +773,11 @@ function toggleVote(id){
   const mine = myVotes();
   if (mine.includes(id)) commit({[`votes/${me.pid}/${id}`]:null});
   else if (mine.length < 2) commit({[`votes/${me.pid}/${id}`]:true});
-  else toast("Both votes are used. Click a topic you picked to take the vote back.");
+  else toast(t("toastVotes"));
 }
 function revealWinner(){
-  const t = tallies(), max = Math.max(0, ...Object.values(t));
-  const top = THEMES.filter(x => (t[x.id] || 0) === max).map(x => x.id);
+  const tally = tallies(), max = Math.max(0, ...Object.values(tally));
+  const top = THEMES.filter(x => (tally[x.id] || 0) === max).map(x => x.id);
   const winner = top[Math.floor(Math.random() * top.length)];
   commit({stage:"reveal", theme:winner, tie:top.length > 1 ? top : null, revealAt:Date.now()});
 }
@@ -638,13 +808,14 @@ function act(a, arg){
   if (me.code && HOST_ONLY.has(a) && !isHost()) return;
   if (me.code && DEEP_ONLY.has(a) && !(S?.stage === "deep" && canAct())) return;
   switch (a){
+    case "lang": setLang(arg); break;
     case "tab": ui.tab = arg; ui.err = ""; render(); if (arg === "join") lookupRoom(); break;
     case "av": if (ui.tab === "join" && ui.taken.includes(+arg)) break; ui.form.av = +arg; render(); break;
     case "exp": ui.form.expected = Math.min(18, Math.max(2, ui.form.expected + +arg)); render(); break;
     case "create": createRoom(); break;
     case "join": joinRoom(); break;
-    case "copyLink": copy(inviteLink()); toast("Invite link copied"); break;
-    case "copyCode": copy(me.code); toast("Room code copied"); break;
+    case "copyLink": copy(inviteLink()); toast(t("toastLink")); break;
+    case "copyCode": copy(me.code); toast(t("toastCode")); break;
     case "leave": leave(); break;
     case "start": commit({stage:"vote"}); break;
     case "vote": toggleVote(arg); break;
@@ -681,18 +852,18 @@ function act(a, arg){
       const el = document.querySelector('[data-keep="note"]'); if (el) el.value = "";
       ui.f.note = ""; const to = ui.noteTo; ui.noteTo = null;
       commit({[`notes/${rid("n")}`]:{from:me.pid, to, text, t:Date.now()}});
-      toast("Note sent");
+      toast(t("toastNote"));
       break;
     }
     case "finish": commit({stage:"end"}); break;
-    case "claimHost": if (!isHost() && !present(S.hostId)){ commit({hostId:me.pid}); toast("You are the host now"); } break;
+    case "claimHost": if (!isHost() && !present(S.hostId)){ commit({hostId:me.pid}); toast(t("toastHost")); } break;
     case "deleteRoom": {
-      if (!confirm("Delete this room and all its data for everyone?")) break;
+      if (!confirm(t("confirmDelete"))) break;
       const code = me.code; if (unsub) unsub(); unsub = null;
-      T.remove(code).then(() => leave("Room deleted.")).catch(() => { toast("Couldn’t delete the room. Try again."); connect(); });
+      T.remove(code).then(() => leave("roomDeleted")).catch(() => { toast(t("toastDelete")); connect(); });
       break;
     }
-    case "copySummary": copy(summaryText()); toast("Summary copied"); break;
+    case "copySummary": copy(summaryText()); toast(t("toastSummary")); break;
   }
 }
 document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (el && !el.disabled) act(el.dataset.act, el.dataset.arg); });
@@ -733,7 +904,7 @@ function constellation(size){
   Object.values(S.notes || {}).forEach(l => add(l.from, l.to));
   const lines = Object.entries(w).map(([k, v]) => { const [a, b] = k.split("|"); return `<line class="edge" x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke-width="${1 + Math.min(v, 5) * 0.9}"/>`; }).join("");
   const nodes = ps.map(p => `<g transform="translate(${pos[p.id][0] - ns / 2} ${pos[p.id][1] - ns / 2}) scale(${ns / 32})" style="color:${COLORS[p.av % 18]}"><title>${esc(p.name)}</title>${shape(p.av)}</g>`).join("");
-  return `<svg class="cons" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Connections between team members"><circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="rgba(28,26,43,.1)" stroke-dasharray="2 6"/>${lines}${nodes}</svg>`;
+  return `<svg class="cons" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${t("consAria")}"><circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="rgba(28,26,43,.1)" stroke-dasharray="2 6"/>${lines}${nodes}</svg>`;
 }
 function stats(){
   const ps = players(), st = {};
@@ -753,20 +924,20 @@ function stats(){
   return st;
 }
 const BADGES = [
-  ["The storyteller","Spoke the most", s => s.turns],
-  ["The curious one","Asked the follow-up questions", s => s.asks],
-  ["The wild card","Often picked the other side", s => s.minority],
-  ["The connector","Kept the spark moving", s => s.passes],
-  ["The MVP","Got the most thanks", s => s.got],
-  ["The cheerleader","Wrote the most thank-you notes", s => s.sent]
+  ["storyteller", s => s.turns],
+  ["curious", s => s.asks],
+  ["wild", s => s.minority],
+  ["connector", s => s.passes],
+  ["mvp", s => s.got],
+  ["cheer", s => s.sent]
 ];
 function badges(){
   const ps = players(), st = stats(), taken = new Set(), out = {};
-  for (const [name, desc, fn] of BADGES){
+  for (const [key, fn] of BADGES){
     const best = ps.filter(p => !taken.has(p.id)).sort((a, b) => fn(st[b.id]) - fn(st[a.id]))[0];
-    if (best && fn(st[best.id]) > 0){ out[best.id] = [name, desc]; taken.add(best.id); }
+    if (best && fn(st[best.id]) > 0){ out[best.id] = [t("b_" + key), t("b_" + key + "_d")]; taken.add(best.id); }
   }
-  ps.forEach(p => { if (!out[p.id]) out[p.id] = ["The calm one","Kept the team relaxed"]; });
+  ps.forEach(p => { if (!out[p.id]) out[p.id] = [t("b_calm"), t("b_calm_d")]; });
   return out;
 }
 function counts(){
@@ -774,7 +945,7 @@ function counts(){
 }
 function summaryText(){
   const th = THEME(S.theme), b = badges(), c = counts();
-  return `Open tabs: ${th?.name || ""}\n${c.people} people, ${c.cards} cards, ${c.sparks} sparks, ${c.notes} notes\n\n` + players().map(p => `${p.name}: ${b[p.id][0]}`).join("\n");
+  return t("sumText", th?.name || "", c.people, c.cards, c.sparks, c.notes) + "\n\n" + players().map(p => `${p.name}: ${b[p.id][0]}`).join("\n");
 }
 
 /* ---------------- views ---------------- */
@@ -789,23 +960,23 @@ function viewLanding(fresh){
   const f = ui.f, host = ui.tab === "host";
   return `<div class="wrap landing ${fresh ? "fresh" : ""}">
     <div class="hero">
-      <h1 class="h1">45 minutes of good ideas and good conversation.</h1>
-      <p class="lede">Vote on a topic, play a few rounds and let the talk flow. Everyone joins from their own laptop, from anywhere.</p>
+      <h1 class="h1">${t("h1")}</h1>
+      <p class="lede">${t("lede")}</p>
       ${heroArt()}
     </div>
     <div class="panel">
       <div class="tabs" role="tablist">
-        <button role="tab" class="${host ? "on" : ""}" data-act="tab" data-arg="host">Host a session</button>
-        <button role="tab" class="${host ? "" : "on"}" data-act="tab" data-arg="join">Join with a code</button>
+        <button role="tab" class="${host ? "on" : ""}" data-act="tab" data-arg="host">${t("tabHost")}</button>
+        <button role="tab" class="${host ? "" : "on"}" data-act="tab" data-arg="join">${t("tabJoin")}</button>
       </div>
-      ${host ? "" : `<label>Room code<input type="text" class="code" data-keep="code" maxlength="4" value="${esc(f.code)}" autocomplete="off" placeholder="ABCD">${ui.room && ui.room.code === f.code.trim().toUpperCase() ? `<span class="hintline">${!ui.room.ok ? "We couldn’t find a room with this code." : ui.room.started ? "This session has ended. Only people who were already in it can rejoin." : "Room found. Animals that are taken are dimmed."}</span>` : ""}</label>`}
-      <label>Your name<input type="text" data-keep="name" maxlength="20" value="${esc(f.name)}" autocomplete="off" placeholder="How should we call you?"></label>
-      ${host ? `<div class="lbl">How many people are playing?<div class="stepper"><button data-act="exp" data-arg="-1" aria-label="Fewer people">−</button><output>${ui.form.expected}</output><button data-act="exp" data-arg="1" aria-label="More people">+</button></div></div>` : ""}
-      <div class="lbl">Pick your animal<div class="avs">${ANIMALS.map((a, i) => { const tk = !host && ui.taken.includes(i); return `<button class="${ui.form.av === i ? "on" : ""} ${tk ? "taken" : ""}" data-act="av" data-arg="${i}" aria-pressed="${ui.form.av === i}" ${tk ? "disabled" : ""} title="${tk ? a.name + " is already taken" : a.name}">${av(i, 34)}<span>${tk ? "Taken" : a.name}</span></button>`; }).join("")}</div><span class="you">You’re the ${animalName(ui.form.av)}.</span></div>
-      ${ui.err ? `<p class="err" role="alert">${esc(ui.err)}</p>` : ""}
-      <button class="btn" data-act="${host ? "create" : "join"}" ${ui.busy ? "disabled" : ""}>${host ? "Create room" : "Join room"}</button>
+      ${host ? "" : `<label>${t("roomCode")}<input type="text" class="code" data-keep="code" maxlength="4" value="${esc(f.code)}" autocomplete="off" placeholder="ABCD">${ui.room && ui.room.code === f.code.trim().toUpperCase() ? `<span class="hintline">${!ui.room.ok ? t("lookNone") : ui.room.started ? t("lookEnded") : t("lookOk")}</span>` : ""}</label>`}
+      <label>${t("yourName")}<input type="text" data-keep="name" maxlength="20" value="${esc(f.name)}" autocomplete="off" placeholder="${t("namePh")}"></label>
+      ${host ? `<div class="lbl">${t("howMany")}<div class="stepper"><button data-act="exp" data-arg="-1" aria-label="${t("fewer")}">−</button><output>${ui.form.expected}</output><button data-act="exp" data-arg="1" aria-label="${t("more")}">+</button></div></div>` : ""}
+      <div class="lbl">${t("pickAnimal")}<div class="avs">${ANIMALS.map((a, i) => { const tk = !host && ui.taken.includes(i); return `<button class="${ui.form.av === i ? "on" : ""} ${tk ? "taken" : ""}" data-act="av" data-arg="${i}" aria-pressed="${ui.form.av === i}" ${tk ? "disabled" : ""} title="${tk ? t("takenTitle", animalName(i)) : animalName(i)}">${av(i, 34)}<span>${tk ? t("taken") : animalName(i)}</span></button>`; }).join("")}</div><span class="you">${t("youAre", animalThe(ui.form.av))}</span></div>
+      ${ui.err ? `<p class="err" role="alert">${esc(t(ui.err))}</p>` : ""}
+      <button class="btn" data-act="${host ? "create" : "join"}" ${ui.busy ? "disabled" : ""}>${host ? t("createRoom") : t("joinRoom")}</button>
     </div>
-    ${DEMO ? `<p class="demo">Demo mode: sessions only sync between tabs of this browser. Add your Firebase URL in index.html to let people join from anywhere.</p>` : ""}
+    ${DEMO ? `<p class="demo">${t("demo")}</p>` : ""}
   </div>`;
 }
 
@@ -814,42 +985,42 @@ function viewLobby(fresh){
   const minPlayers = DEMO ? 1 : 2;
   const slots = Array.from({length:exp}, (_, i) => ps[i]
     ? `<div class="slot"><div class="disc">${av(ps[i].av, 46)}</div><b>${esc(ps[i].name)}</b><small>${animalName(ps[i].av)}</small></div>`
-    : `<div class="slot empty"><div class="disc"></div><span>Waiting</span></div>`).join("");
+    : `<div class="slot empty"><div class="disc"></div><span>${t("waiting")}</span></div>`).join("");
   const full = ps.length >= (S.expected || 0);
   return `<div class="wrap center ${fresh ? "fresh" : ""}">
-    <h1 class="h2">${full ? "Everyone’s here." : "Waiting for the team."}</h1>
-    <p class="sub" style="margin-inline:auto">Share this code, or send the invite link in your call chat.</p>
+    <h1 class="h2">${full ? t("everyoneHere") : t("waitingTeam")}</h1>
+    <p class="sub" style="margin-inline:auto">${t("shareCode")}</p>
     <div class="bigcode">${esc(me.code)}</div>
     <div class="actions" style="margin-top:12px">
-      <button class="btn ghost sm" data-act="copyLink">Copy invite link</button>
-      <button class="btn ghost sm" data-act="copyCode">Copy code</button>
+      <button class="btn ghost sm" data-act="copyLink">${t("copyLink")}</button>
+      <button class="btn ghost sm" data-act="copyCode">${t("copyCode")}</button>
     </div>
     <div class="slots">${slots}</div>
     <div class="actions">
-      ${isHost() ? `<button class="btn ${full ? "glow" : ""}" data-act="start" ${ps.length < minPlayers ? "disabled" : ""}>Start session</button>` : `<p class="wait">${nm(S.hostId)} will start the session.</p>`}
+      ${isHost() ? `<button class="btn ${full ? "glow" : ""}" data-act="start" ${ps.length < minPlayers ? "disabled" : ""}>${t("start")}</button>` : `<p class="wait">${t("willStart", nm(S.hostId))}</p>`}
     </div>
-    <div class="plan"><span>Vote, 5 min</span><span>Warm-up, 7 min</span><span>Deep dive, 15 min</span><span>Hot or not, 8 min</span><span>Closing, 5 min</span></div>
+    <div class="plan">${t("plan").map(x => `<span>${x}</span>`).join("")}</div>
   </div>`;
 }
 
 function viewVote(fresh){
-  const t = tallies(), mine = new Set(myVotes()), ps = players();
+  const tally = tallies(), mine = new Set(myVotes()), ps = players();
   const voted = ps.filter(p => Object.keys(S.votes?.[p.id] || {}).length > 0).length;
   const all = voted === ps.length && ps.length > 0;
   const cards = THEMES.map((th, i) => `<button class="tcard ${mine.has(th.id) ? "on" : ""}" data-act="vote" data-arg="${th.id}" aria-pressed="${mine.has(th.id)}">
       ${glyph(i)}<span class="tname">${th.name}</span><span class="ttag">${th.tag}</span>
-      <span class="tdots">${"<i></i>".repeat(t[th.id] || 0)}</span></button>`).join("");
+      <span class="tdots">${"<i></i>".repeat(tally[th.id] || 0)}</span></button>`).join("");
   return `<div class="wrap center ${fresh ? "fresh" : ""}">
-    <h1 class="h2">What should we talk about?</h1>
-    <p class="sub">Click a topic to give it a vote. Click again to take it back.</p>
+    <h1 class="h2">${t("voteH")}</h1>
+    <p class="sub">${t("voteSub")}</p>
     <div class="tgrid">${cards}</div>
     <div class="votebar">
-      <span class="pips" aria-label="${2 - mine.size} votes left"><i class="${mine.size > 0 ? "full" : ""}"></i><i class="${mine.size > 1 ? "full" : ""}"></i></span>
-      <span>${2 - mine.size} ${2 - mine.size === 1 ? "vote" : "votes"} left</span>
-      <span>${voted} of ${ps.length} have voted</span>
+      <span class="pips" aria-label="${t("votesLeft", 2 - mine.size)}"><i class="${mine.size > 0 ? "full" : ""}"></i><i class="${mine.size > 1 ? "full" : ""}"></i></span>
+      <span>${t("votesLeft", 2 - mine.size)}</span>
+      <span>${t("haveVoted", voted, ps.length)}</span>
     </div>
     <div class="actions" style="margin-top:20px">
-      ${isHost() ? `<button class="btn ${all ? "glow" : ""}" data-act="reveal" ${voted === 0 ? "disabled" : ""}>Reveal the topic</button>` : `<p class="wait">${nm(S.hostId)} reveals the topic when everyone has voted.</p>`}
+      ${isHost() ? `<button class="btn ${all ? "glow" : ""}" data-act="reveal" ${voted === 0 ? "disabled" : ""}>${t("reveal")}</button>` : `<p class="wait">${t("waitReveal", nm(S.hostId))}</p>`}
     </div>
   </div>`;
 }
@@ -857,15 +1028,15 @@ function viewVote(fresh){
 function viewReveal(fresh){
   const th = THEME(S.theme), done = ui.revealedFor === S.revealAt || reduced;
   if (!done){
-    return `<div class="wrap spinwrap"><p class="sub" style="margin:0 auto">${S.tie ? "It’s a tie. Spinning to decide…" : "Counting the votes…"}</p><div class="spin" id="spin">&nbsp;</div></div>`;
+    return `<div class="wrap spinwrap"><p class="sub" style="margin:0 auto">${S.tie ? t("tieSpin") : t("counting")}</p><div class="spin" id="spin">&nbsp;</div></div>`;
   }
   return `<div class="wrap center landed-theme">
     ${glyph(themeIdx(th.id))}
-    <p class="sub" style="margin:0 auto 10px">The team chose</p>
+    <p class="sub" style="margin:0 auto 10px">${t("teamChose")}</p>
     <div class="spin">${th.name}</div>
     <p class="lede" style="margin-inline:auto">${th.tag}.</p>
-    ${S.tie ? `<p style="margin-top:18px"><span class="tiebadge">It was a tie, so we spun.</span></p>` : ""}
-    <div class="actions">${isHost() ? `<button class="btn glow" data-act="toWarm">Start the warm-up</button>` : `<p class="wait">${nm(S.hostId)} starts the warm-up.</p>`}</div>
+    ${S.tie ? `<p style="margin-top:18px"><span class="tiebadge">${t("tieBadge")}</span></p>` : ""}
+    <div class="actions">${isHost() ? `<button class="btn glow" data-act="toWarm">${t("toWarm")}</button>` : `<p class="wait">${t("waitWarm", nm(S.hostId))}</p>`}</div>
   </div>`;
 }
 function startReveal(){
@@ -895,77 +1066,77 @@ function viewWarmup(fresh){
     const who = ps.filter(p => ans[p.id] === k);
     return `<button class="choice ${mine === k ? "on" : ""} ${revealed ? "res" : ""}" style="--pct:${total ? Math.round(cnt[k] / total * 100) : 0}%" data-act="pick" data-arg="${k}" ${revealed ? "disabled" : ""}>
       <span class="ct">${pair[k === "a" ? 0 : 1]}</span>
-      <span class="who">${revealed ? `<span class="num">${cnt[k]}</span>${who.map(p => `<span title="${esc(p.name)}">${av(p.av, 24)}</span>`).join("")}${who.length ? `<span>${who.map(p => esc(p.name)).join(", ")}</span>` : ""}` : (mine === k ? "Your pick" : "")}</span>
+      <span class="who">${revealed ? `<span class="num">${cnt[k]}</span>${who.map(p => `<span title="${esc(p.name)}">${av(p.av, 24)}</span>`).join("")}${who.length ? `<span>${who.map(p => esc(p.name)).join(", ")}</span>` : ""}` : (mine === k ? t("yourPick") : "")}</span>
     </button>`;
   };
   let nudge = "";
   if (revealed){
     const small = cnt.a < cnt.b ? "a" : "b", few = ps.filter(p => ans[p.id] === small);
-    if (total === 0) nudge = "Nobody picked this time.";
-    else if (cnt.a === cnt.b) nudge = "A perfect split. Each side, explain your choice.";
-    else if (Math.min(cnt.a, cnt.b) === 0) nudge = ps.length > 2 ? "Everyone agrees. Does anyone see it differently?" : "Same pick. Nice.";
-    else if (few.length === 1) nudge = `${esc(few[0].name)} picked a different side. Can you tell us why?`;
-    else nudge = `${few.map(p => esc(p.name)).join(" and ")} picked the less popular side. Can you tell us why?`;
+    if (total === 0) nudge = t("nNobody");
+    else if (cnt.a === cnt.b) nudge = t("nSplit");
+    else if (Math.min(cnt.a, cnt.b) === 0) nudge = ps.length > 2 ? t("nAgree") : t("nSame");
+    else if (few.length === 1) nudge = t("nOne", esc(few[0].name));
+    else nudge = t("nMany", names(few));
   }
   const last = i >= th.pairs.length - 1;
   return `<div class="wrap center ${fresh ? "fresh" : ""}">
-    <div class="metaline"><span class="pill">${th.name}</span><span>Pair ${i + 1} of ${th.pairs.length}</span></div>
-    <h1 class="prompt">Which one are you?</h1>
+    <div class="metaline"><span class="pill">${th.name}</span><span>${t("pairOf", i + 1, th.pairs.length)}</span></div>
+    <h1 class="prompt">${t("whichOne")}</h1>
     <div class="pair">${opt("a")}${opt("b")}</div>
-    ${revealed ? `<p class="nudge">${nudge}</p>` : `<p class="hint">${answered} of ${ps.length} have picked. No pressure to answer, the host can show results anytime.</p>`}
+    ${revealed ? `<p class="nudge">${nudge}</p>` : `<p class="hint">${t("pickedHint", answered, ps.length)}</p>`}
     <div class="actions">
       ${isHost()
-        ? (revealed ? `<button class="btn glow" data-act="nextPair">${last ? "On to the deep dive" : "Next pair"}</button>` : `<button class="btn ${answered === ps.length ? "glow" : ""}" data-act="showRes" ${answered === 0 ? "disabled" : ""}>Show results</button>`)
-        : `<p class="wait">${nm(S.hostId)} moves things along.</p>`}
+        ? (revealed ? `<button class="btn glow" data-act="nextPair">${last ? t("toDeep") : t("nextPair")}</button>` : `<button class="btn ${answered === ps.length ? "glow" : ""}" data-act="showRes" ${answered === 0 ? "disabled" : ""}>${t("showRes")}</button>`)
+        : `<p class="wait">${t("moves", nm(S.hostId))}</p>`}
     </div>
   </div>`;
 }
 
 function viewDeep(fresh){
-  const d = S.deep, q = deepQ(d.qi), m = MODE[d.mode], ps = players();
+  const d = S.deep, q = deepQ(d.qi), ps = players();
   const last = d.r >= ROUNDS - 1, host = isHost();
   const meTurn = me.pid === d.turn;
   const actor = d.mode === "all" ? host : meTurn;
-  const swapBtn = canSwap() ? '<button class="btn ghost" data-act="swap">Get a new card</button>' : "";
-  const nextLbl = last ? "Go to Hot or not" : "Done, next card";
-  const spk = (id, sm) => `<div class="spk ${sm ? "sm" : ""}">${av(P(id)?.av ?? 0, sm ? 40 : 72)}<b>${nm(id)}</b>${id === me.pid ? "<small>You</small>" : ""}</div>`;
+  const swapBtn = sm => canSwap() ? `<button class="btn ghost${sm ? " sm" : ""}" data-act="swap">${t(sm ? "newCardShort" : "newCard")}</button>` : "";
+  const nextLbl = last ? t("toHotBtn") : t("doneNext");
+  const spk = (id, sm) => `<div class="spk ${sm ? "sm" : ""}">${av(P(id)?.av ?? 0, sm ? 40 : 72)}<b>${nm(id)}</b>${id === me.pid ? `<small>${t("you")}</small>` : ""}</div>`;
   let label, who, text, mine = false, body = `<p class="q">${esc(q)}</p>`, actions = "", steps = "";
   if (d.mode === "all"){
-    label = "Everyone answers";
+    label = t("everyoneAnswers");
     who = ps.map(p => spk(p.id, true)).join("");
-    text = "One sentence each. Whoever finishes picks the next voice.";
-    actions = host ? `<button class="btn" data-act="next">${last ? "Go to Hot or not" : "Next card"}</button>${swapBtn}` : "";
+    text = t("oneSentence");
+    actions = host ? `<button class="btn" data-act="next">${last ? t("toHotBtn") : t("nextCard")}</button>${swapBtn()}` : "";
   } else if (d.phase === "answer"){
     mine = meTurn;
-    label = "Answering now";
+    label = t("answering");
     who = spk(d.turn);
-    text = meTurn ? "Your turn. Answer out loud, then pass the spark." : `Listen to ${nm(d.turn)}. The spark may come to you next.`;
-    actions = meTurn ? `<button class="btn" data-act="toPass">Pass the spark</button>${swapBtn}` : "";
+    text = meTurn ? t("yourTurn") : t("listen", nm(d.turn));
+    actions = meTurn ? `<button class="btn" data-act="toPass">${t("pass")}</button>${swapBtn()}` : "";
   } else if (d.phase === "pass"){
-    mine = meTurn; label = "Choosing who goes next";
+    mine = meTurn; label = t("choosing");
     who = spk(d.turn);
-    text = meTurn ? "Pick someone you want to hear more from." : `${nm(d.turn)} is choosing. It could be you.`;
+    text = meTurn ? t("pickSomeone") : t("isChoosing", nm(d.turn));
     if (meTurn){
       const others = ps.filter(p => p.id !== d.turn);
       actions = `<div class="passbox"><div class="passgrid">${others.map(p => `<button class="pchip ${ui.target === p.id ? "pick" : ""} ${present(p.id) ? "" : "off"}" data-act="target" data-arg="${p.id}">${av(p.av, 22)}<span>${esc(p.name)}</span></button>`).join("")}</div>
-        <label>Add a follow-up question (optional)<textarea data-keep="follow" maxlength="160" placeholder="For example: how did you solve it?">${esc(ui.f.follow)}</textarea></label>
-        <div class="actions" style="margin-top:0"><button class="btn" data-act="sendPass" ${ui.target ? "" : "disabled"}>Pass the spark</button></div></div>`;
+        <label>${t("followLbl")}<textarea data-keep="follow" maxlength="160" placeholder="${t("followPh")}">${esc(ui.f.follow)}</textarea></label>
+        <div class="actions" style="margin-top:0"><button class="btn" data-act="sendPass" ${ui.target ? "" : "disabled"}>${t("pass")}</button></div></div>`;
     }
   } else {
     const f = d.follow || {};
-    mine = meTurn; label = `${f.from ? esc(P(f.from)?.name || "Someone") : "Someone"} passed the spark to`;
+    mine = meTurn; label = t("passedTo", f.from ? esc(P(f.from)?.name || t("someone")) : t("someone"));
     who = spk(d.turn);
-    text = meTurn ? "The spark is yours. Answer out loud." : `Listen to ${nm(d.turn)}. Keep your questions for later.`;
-    body = `<p class="q small">${esc(q)}</p><p class="q">${f.text ? "“" + esc(f.text) + "”" : "What’s your take?"}</p>`;
+    text = meTurn ? t("sparkYours") : t("listenLater", nm(d.turn));
+    body = `<p class="q small">${esc(q)}</p><p class="q">${f.text ? "“" + esc(f.text) + "”" : t("yourTake")}</p>`;
     actions = meTurn ? `<button class="btn" data-act="next">${nextLbl}</button>` : "";
   }
   if (d.mode === "spark"){
-    const order = ["answer", "pass", "follow"], names3 = ["Answer", "Pass the spark", "Follow-up"], cur = order.indexOf(d.phase);
-    steps = `<ol class="dsteps" aria-label="Steps in this card">${names3.map((n, i) => `<li class="${i < cur ? "done" : i === cur ? "now" : ""}">${n}</li>`).join("")}</ol>`;
+    const order = ["answer", "pass", "follow"], names3 = t("dsteps"), cur = order.indexOf(d.phase);
+    steps = `<ol class="dsteps" aria-label="${t("dstepsAria")}">${names3.map((n, i) => `<li class="${i < cur ? "done" : i === cur ? "now" : ""}">${n}</li>`).join("")}</ol>`;
   }
-  const hostbar = host ? `<div class="hostbar"><span>Host controls</span>${actor ? "" : `<button class="btn ghost sm" data-act="next">Skip to next card</button>${swapBtn.replace("btn ghost","btn ghost sm").replace("Get a new card","New card")}`}<button class="linkbtn" data-act="toHot">Skip to Hot or not</button></div>` : "";
+  const hostbar = host ? `<div class="hostbar"><span>${t("hostControls")}</span>${actor ? "" : `<button class="btn ghost sm" data-act="next">${t("skipCard")}</button>${swapBtn(true)}`}<button class="linkbtn" data-act="toHot">${t("skipHot")}</button></div>` : "";
   return `<div class="wrap center">
-    <div class="deephead"><span class="pill">${m.label}</span><span>Card ${d.r + 1} of ${ROUNDS}</span></div>
+    <div class="deephead"><span class="pill">${t("mode_" + d.mode)}</span><span>${t("cardOf", d.r + 1, ROUNDS)}</span></div>
     <div class="speaker ${mine ? "mine" : ""}"><span class="slabel">${label}</span><div class="spkrow">${who}</div><p class="stext">${text}</p>${steps}</div>
     <article class="qcard ${fresh ? (d.mode === "all" ? "" : "drop") : ""}">${body}</article>
     <div class="actions">${actions}</div>
@@ -973,7 +1144,7 @@ function viewDeep(fresh){
   </div>`;
 }
 
-function names(list){ const n = list.map(p => esc(p.name)); return n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; }
+function names(list){ const n = list.map(p => esc(p.name)); return n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + t("and") + n[n.length - 1]; }
 function viewHot(fresh){
   const i = S.h?.i || 0, text = THEME(S.theme).hot[hotOrder()[i % THEME(S.theme).hot.length]], rs = S.rates?.[`q${i}`] || {}, revealed = !!S.h?.revealed, ps = players();
   const mine = +rs[me.pid], rated = ps.filter(p => rs[p.id]).length;
@@ -981,29 +1152,32 @@ function viewHot(fresh){
   const avg = vals.length ? vals.reduce((a, [, v]) => a + v, 0) / vals.length : 0;
   let nudge = "";
   if (revealed){
-    if (vals.length === 0) nudge = "Nobody rated this one.";
-    else if (vals.length === 1) nudge = "Only one rating this time.";
+    if (vals.length === 0) nudge = t("rNobody");
+    else if (vals.length === 1) nudge = t("rOne");
     else {
       const mx = Math.max(...vals.map(v => v[1])), mn = Math.min(...vals.map(v => v[1]));
-      if (mx === mn) nudge = `Everyone gave a ${mx}. Can anyone argue the other side?`;
-      else if (mx - mn >= 2) nudge = `${names(vals.filter(v => v[1] === mx).map(v => v[0]))} gave ${mx}. ${names(vals.filter(v => v[1] === mn).map(v => v[0]))} gave ${mn}. Can you explain your ratings?`;
-      else nudge = "The team mostly agrees. Who can argue the other side?";
+      if (mx === mn) nudge = t("rSame", mx);
+      else if (mx - mn >= 2){
+        const hi = vals.filter(v => v[1] === mx).map(v => v[0]), lo = vals.filter(v => v[1] === mn).map(v => v[0]);
+        nudge = t("rSpread", names(hi), hi.length, mx, names(lo), lo.length, mn);
+      }
+      else nudge = t("rAgree");
     }
   }
-  const scale = [1,2,3,4,5].map(n => `<button class="rate ${mine === n ? "on" : ""}" data-act="rate" data-arg="${n}" aria-label="Rate ${n} of 5" aria-pressed="${mine === n}">${n}</button>`).join("");
+  const scale = [1,2,3,4,5].map(n => `<button class="rate ${mine === n ? "on" : ""}" data-act="rate" data-arg="${n}" aria-label="${t("rateAria", n)}" aria-pressed="${mine === n}">${n}</button>`).join("");
   const dist = [1,2,3,4,5].map(n => { const who = vals.filter(v => v[1] === n).map(v => v[0]); return `<div class="dcol"><div class="dav">${who.map(p => `<span title="${esc(p.name)}">${av(p.av, 26)}</span>`).join("")}</div><div class="dnum">${n}</div><div class="dnames">${who.map(p => esc(p.name)).join(", ")}</div></div>`; }).join("");
   return `<div class="wrap center ${fresh ? "fresh" : ""}">
-    <div class="metaline"><span class="pill">Hot or not</span><span>Statement ${i + 1} of ${HOT_N}</span></div>
+    <div class="metaline"><span class="pill">Hot or not</span><span>${t("statementOf", i + 1, HOT_N)}</span></div>
     <article class="qcard ${fresh && !revealed ? "drop" : ""}" style="margin-top:18px"><p class="q">${esc(text)}</p></article>
     ${revealed
-      ? `<div class="avg"><b>${vals.length ? avg.toFixed(1) : "-"}</b><span>team average</span></div><div class="dist">${dist}</div><p class="nudge">${nudge}</p>`
-      : `<div class="rates">${scale}</div><div class="scalelab"><span>Not</span><span>Hot</span></div><p class="hint">${rated} of ${ps.length} have rated. Pick a number from 1 (not) to 5 (hot).</p>`}
+      ? `<div class="avg"><b>${vals.length ? avg.toFixed(1) : "-"}</b><span>${t("avg")}</span></div><div class="dist">${dist}</div><p class="nudge">${nudge}</p>`
+      : `<div class="rates">${scale}</div><div class="scalelab"><span>${t("scaleNot")}</span><span>${t("scaleHot")}</span></div><p class="hint">${t("ratedHint", rated, ps.length)}</p>`}
     <div class="actions">
       ${isHost()
-        ? (revealed ? `<button class="btn glow" data-act="nextHot">${i >= HOT_N - 1 ? "Go to the closing" : "Next statement"}</button>` : `<button class="btn ${rated === ps.length ? "glow" : ""}" data-act="showHot" ${rated === 0 ? "disabled" : ""}>Show results</button>`)
-        : `<p class="wait">${nm(S.hostId)} moves things along.</p>`}
+        ? (revealed ? `<button class="btn glow" data-act="nextHot">${i >= HOT_N - 1 ? t("toClosingBtn") : t("nextStatement")}</button>` : `<button class="btn ${rated === ps.length ? "glow" : ""}" data-act="showHot" ${rated === 0 ? "disabled" : ""}>${t("showRes")}</button>`)
+        : `<p class="wait">${t("moves", nm(S.hostId))}</p>`}
     </div>
-    ${isHost() ? `<div class="actions" style="margin-top:6px"><button class="linkbtn" data-act="toClosing">Skip to the closing</button></div>` : ""}
+    ${isHost() ? `<div class="actions" style="margin-top:6px"><button class="linkbtn" data-act="toClosing">${t("skipClosing")}</button></div>` : ""}
   </div>`;
 }
 
@@ -1012,16 +1186,16 @@ function viewClosing(fresh){
   const notes = Object.values(S.notes || {}).sort((a, b) => (a.t || 0) - (b.t || 0));
   const ok = ui.noteTo && ui.f.note.trim();
   return `<div class="wrap center ${fresh ? "fresh" : ""}">
-    <h1 class="h2">Say thanks.</h1>
-    <p class="sub">Write one short line to a teammate. Thank them for something they did or taught you.</p>
+    <h1 class="h2">${t("sayThanks")}</h1>
+    <p class="sub">${t("thanksSub")}</p>
     <div class="compose">
       <div class="passgrid" style="margin:0">${ps.map(p => `<button class="pchip ${ui.noteTo === p.id ? "pick" : ""}" data-act="noteTo" data-arg="${p.id}">${av(p.av, 22)}<span>${esc(p.name)}</span></button>`).join("")}</div>
-      <textarea data-keep="note" maxlength="140" placeholder="What would you like to say?">${esc(ui.f.note)}</textarea>
+      <textarea data-keep="note" maxlength="140" placeholder="${t("notePh")}">${esc(ui.f.note)}</textarea>
       <div class="count" id="noteCount">${ui.f.note.length}/140</div>
-      <div class="actions" style="margin-top:0"><button class="btn" id="sendNote" data-act="sendNote" ${ok ? "" : "disabled"}>Send note</button></div>
+      <div class="actions" style="margin-top:0"><button class="btn" id="sendNote" data-act="sendNote" ${ok ? "" : "disabled"}>${t("sendNote")}</button></div>
     </div>
-    ${notes.length ? `<div class="wall">${notes.map(n => `<div class="note"><div class="to">${P(n.to) ? av(P(n.to).av, 22) : ""}<span>To ${nm(n.to)}</span></div><p>${esc(n.text)}</p><small>From ${nm(n.from)}</small></div>`).join("")}</div>` : ""}
-    <div class="actions">${isHost() ? `<button class="btn ghost" data-act="finish">Finish the session</button>` : ""}</div>
+    ${notes.length ? `<div class="wall">${notes.map(n => `<div class="note"><div class="to">${P(n.to) ? av(P(n.to).av, 22) : ""}<span>${t("to", nm(n.to))}</span></div><p>${esc(n.text)}</p><small>${t("from", nm(n.from))}</small></div>`).join("")}</div>` : ""}
+    <div class="actions">${isHost() ? `<button class="btn ghost" data-act="finish">${t("finish")}</button>` : ""}</div>
   </div>`;
 }
 
@@ -1031,19 +1205,19 @@ function viewEnd(fresh){
     <div class="summary">
       <div>
         ${th ? glyph(themeIdx(th.id)) : ""}
-        <h1 class="h2" style="margin-top:14px">That’s a wrap.</h1>
-        <p class="sub">${esc(th?.name || "")}: ${c.people} ${c.people === 1 ? "person" : "people"}, ${c.cards} ${c.cards === 1 ? "card" : "cards"}, ${c.sparks} ${c.sparks === 1 ? "spark" : "sparks"} passed and ${c.notes} thank-you ${c.notes === 1 ? "note" : "notes"}.</p>
-        <div class="badges">${players().map(p => `<div class="badge">${av(p.av, 30)}<div><b>${esc(p.name)}</b> <span style="color:var(--muted);font-size:.82rem">the ${animalName(p.av)}</span><small>${b[p.id][0]}. ${b[p.id][1]}.</small></div></div>`).join("")}</div>
-        <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="copySummary">Copy summary</button><button class="btn ghost" data-act="leave">Leave room</button>${isHost() ? `<button class="linkbtn" data-act="deleteRoom">Delete room data</button>` : ""}</div>
+        <h1 class="h2" style="margin-top:14px">${t("wrap")}</h1>
+        <p class="sub">${t("sumSub", esc(th?.name || ""), c.people, c.cards, c.sparks, c.notes)}</p>
+        <div class="badges">${players().map(p => `<div class="badge">${av(p.av, 30)}<div><b>${esc(p.name)}</b> <span style="color:var(--muted);font-size:.82rem">${animalThe(p.av)}</span><small>${b[p.id][0]}. ${b[p.id][1]}.</small></div></div>`).join("")}</div>
+        <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="copySummary">${t("copySummary")}</button><button class="btn ghost" data-act="leave">${t("leave")}</button>${isHost() ? `<button class="linkbtn" data-act="deleteRoom">${t("deleteData")}</button>` : ""}</div>
       </div>
       ${constellation(300)}
     </div>
-    <p class="hint">Take a screenshot to remember this one.</p>
+    <p class="hint">${t("screenshot")}</p>
   </div>`;
 }
 
 function viewRoom(fresh){
-  if (!S) return `<div class="wrap center"><p class="lede" style="margin-inline:auto">Connecting…</p></div>`;
+  if (!S) return `<div class="wrap center"><p class="lede" style="margin-inline:auto">${t("connecting")}</p></div>`;
   switch (S.stage){
     case "lobby": return viewLobby(fresh);
     case "vote": return viewVote(fresh);
@@ -1068,7 +1242,7 @@ function tickTime(){
   const min = S && STAGE_MIN[S.stage];
   if (!min || !S.stageAt){ el.textContent = ""; el.classList.remove("over"); return; }
   const sec = Math.max(0, Math.floor((Date.now() - S.stageAt) / 1000));
-  el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")} of ${min} min`;
+  el.textContent = t("timeOf", `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`, min);
   el.classList.toggle("over", sec > min * 60);
 }
 setInterval(tickTime, 1000);
@@ -1086,6 +1260,7 @@ function setHTML(el, html){
   if (keep){ const n = el.querySelector(`[data-keep="${keep.id}"]`); if (n){ n.focus(); try { n.setSelectionRange(keep.s, keep.e); } catch {} } }
 }
 let lastKey = "";
+const langToggle = () => `<div class="lang" role="group" aria-label="${t("language")}">${["en", "es"].map(l => `<button data-act="lang" data-arg="${l}" lang="${l}" aria-pressed="${LANG === l}">${l.toUpperCase()}</button>`).join("")}</div>`;
 function render(){
   if (ui.animating) return;
   const inRoom = ui.mode === "room" && S;
@@ -1095,12 +1270,12 @@ function render(){
 
   // header
   const idx = STAGE_IDX[stage] ?? -1;
-  const steps = inRoom ? `<ol class="steps" aria-label="Session progress">${STAGES.map(([id, label], i) => `<li class="${i < idx ? "done" : i === idx ? "now" : ""}">${label}</li>`).join("")}</ol>` : "<div></div>";
-  const right = inRoom ? `<div class="right"><span class="stime" id="stime"></span><div class="meter"><span><i style="--p:${Math.round(meter() * 100)}%"></i></span>Team connection</div><button class="codechip" data-act="copyCode" title="Copy room code">Room <b>${esc(me.code)}</b></button></div>` : "<div></div>";
+  const steps = inRoom ? `<ol class="steps" aria-label="${t("progress")}">${STAGES.map((id, i) => `<li class="${i < idx ? "done" : i === idx ? "now" : ""}">${t("st_" + id)}</li>`).join("")}</ol>` : `<div class="steps"></div>`;
+  const right = inRoom ? `<div class="right"><span class="stime" id="stime"></span><div class="meter"><span><i style="--p:${Math.round(meter() * 100)}%"></i></span>${t("team")}</div>${langToggle()}<button class="codechip" data-act="copyCode" title="${t("copyCodeTitle")}">${t("room")} <b>${esc(me.code)}</b></button></div>` : `<div class="right">${langToggle()}</div>`;
   setHTML($("#top"), `<div class="brand"><svg width="30" height="24" viewBox="0 0 30 24" aria-hidden="true"><rect x="8" y="1.5" width="20" height="13" rx="4" fill="none" stroke="#1C1A2B" stroke-opacity=".3" stroke-width="1.4"/><rect x="4.5" y="5" width="20" height="13" rx="4" fill="#fff" stroke="#1C1A2B" stroke-opacity=".55" stroke-width="1.4"/><rect x="1" y="9" width="20" height="13" rx="4" style="fill:var(--accent);transition:fill .6s"/></svg>Open tabs</div>${steps}${right}`);
 
   const away = inRoom && S.hostId !== me.pid && !present(S.hostId) && P(me.pid);
-  setHTML($("#away"), away ? `<div class="awaybar"><span>${nm(S.hostId)} seems to be away.</span><button class="btn sm" data-act="claimHost">Take over as host</button></div>` : "");
+  setHTML($("#away"), away ? `<div class="awaybar"><span>${t("away", nm(S.hostId))}</span><button class="btn sm" data-act="claimHost">${t("takeOver")}</button></div>` : "");
 
   // main
   setHTML($("#main"), ui.mode === "landing" ? viewLanding(fresh) : viewRoom(fresh));
@@ -1110,13 +1285,13 @@ function render(){
   tickTime();
   if (inRoom && S.stage === "deep" && S.deep.mode !== "all" && S.deep.phase !== "pass" && S.deep.turn === me.pid){
     const k = [S.deep.r, S.deep.phase, S.deep.turn].join("|");
-    if (ui.notified !== k){ ui.notified = k; toast("It’s your turn"); }
+    if (ui.notified !== k){ ui.notified = k; toast(t("toastTurn")); }
   }
 
   // footer
   if (inRoom){
     const d = S.deep || {}, act = S.stage === "deep" ? (d.mode === "all" ? players().map(p => p.id) : [d.turn].filter(Boolean)) : [];
-    const roster = players().map(p => chip(p, `${act.includes(p.id) ? "on" : ""} ${present(p.id) ? "" : "off"} ${p.id === me.pid ? "me" : ""}`).replace("</span></span>", `</span>${p.id === S.hostId ? " <small>host</small>" : ""}</span>`)).join("");
+    const roster = players().map(p => chip(p, `${act.includes(p.id) ? "on" : ""} ${present(p.id) ? "" : "off"} ${p.id === me.pid ? "me" : ""}`).replace("</span></span>", `</span>${p.id === S.hostId ? ` <small>${t("hostTag")}</small>` : ""}</span>`)).join("");
     setHTML($("#foot"), `<div class="roster">${roster}</div>${constellation(176)}`);
   } else setHTML($("#foot"), "");
 }
@@ -1124,6 +1299,7 @@ function render(){
 /* ---------------- boot ---------------- */
 const contentReady = loadContent();
 (async function boot(){
+  applyLang();
   sweepMine();
   const q = new URLSearchParams(location.search).get("room");
   let saved = null; try { saved = JSON.parse(sessionStorage.getItem("cg:me")); } catch {}
