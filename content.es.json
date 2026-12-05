@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-26",
+  "version": "2026-12-05",
   "note": "El orden coincide con content.json, ítem por ítem.",
   "themes": [
     {
@@ -7,17 +7,28 @@
       "name": "IA en el trabajo",
       "tag": "Cómo la usamos y qué aprendemos",
       "pairs": [
-        ["Preguntar primero a la IA", "Buscar primero en la web"],
-        ["Confiar en la respuesta", "Siempre verificar"],
-        ["IA para ideas", "IA para tareas aburridas"],
-        ["Conversar con la IA", "Automatizar con la IA"],
-        ["Una sola herramienta de IA", "Una herramienta para cada cosa"]
+        [
+          "Confiar en la respuesta",
+          "Siempre verificar"
+        ],
+        [
+          "IA para ideas",
+          "IA para tareas aburridas"
+        ],
+        [
+          "Conversar con la IA",
+          "Automatizar con la IA"
+        ],
+        [
+          "Una sola herramienta de IA",
+          "Una herramienta para cada cosa"
+        ],
+        [
+          "IA dentro de mis herramientas",
+          "Una app de IA aparte"
+        ]
       ],
       "deep": [
-        "¿Qué herramienta de IA usas que la mayoría de nosotros quizás no conoce?",
-        "¿Cómo crees que la IA va a cambiar tu trabajo en dos años?",
-        "¿Qué es lo primero que automatizarías mañana si pudieras?",
-        "¿Qué tarea probaste con IA y no funcionó para nada?",
         "¿Cómo compruebas que una respuesta de la IA es correcta?",
         "¿Qué te haría confiar más en la IA en el trabajo?",
         "¿Cuál es lo más divertido que has hecho con IA?",
@@ -25,15 +36,19 @@
         "¿Qué tarea de IA te toma más tiempo revisar que hacer tú mismo?",
         "¿Qué trabajo le darías primero a un agente de IA que se uniera al equipo?",
         "¿Cómo ha cambiado la IA tu forma de revisar el trabajo de tus compañeros?",
-        "¿Qué regla pondrías para el uso de la IA en nuestro equipo?"
+        "¿Qué regla pondrías para el uso de la IA en nuestro equipo?",
+        "¿Qué función de IA integrada en una herramienta que ya usas te gusta de verdad?",
+        "¿Cuándo el resultado de IA de otra persona te hizo perder tiempo corrigiéndolo?",
+        "¿Qué nunca dejarías que un agente de IA haga sin preguntarte antes?",
+        "¿Cómo te sientes con que la IA sea parte de cómo te evalúan en el trabajo?"
       ],
       "hot": [
-        "La IA hará más difícil, no más fácil, encontrar trabajos junior.",
-        "Las reglas y la regulación darán forma a la IA más que la tecnología.",
-        "Siempre deberíamos decir cuándo la IA ayudó a escribir algo.",
         "La IA ahorra tiempo al escribir, pero lo gasta al revisar.",
         "Gestionar un agente de IA se parece mucho a gestionar a alguien nuevo en el equipo.",
-        "Los modelos de IA pequeños serán suficientes para la mayoría de nuestras tareas diarias."
+        "Los modelos de IA pequeños serán suficientes para la mayoría de nuestras tareas diarias.",
+        "Compartir con alguien del equipo un resultado de IA sin revisar es de mala educación.",
+        "Las evaluaciones de desempeño deberían incluir qué tan bien trabajas con IA.",
+        "La IA dentro de las herramientas que ya usamos supera a cualquier app nueva de IA."
       ]
     },
     {
@@ -41,17 +56,28 @@
       "name": "Tecnología que amamos",
       "tag": "Herramientas, gadgets y trucos",
       "pairs": [
-        ["Atajos de teclado", "Mouse y menús"],
-        ["Una pantalla grande", "Dos o más pantallas"],
-        ["Probar todo primero", "Esperar la versión dos"],
-        ["Celular", "Laptop"],
-        ["App de notas", "Lápiz y papel"]
+        [
+          "Una pantalla grande",
+          "Dos o más pantallas"
+        ],
+        [
+          "Probar todo primero",
+          "Esperar la versión dos"
+        ],
+        [
+          "Celular",
+          "Laptop"
+        ],
+        [
+          "App de notas",
+          "Lápiz y papel"
+        ],
+        [
+          "Actualizar enseguida",
+          "Actualizar más tarde"
+        ]
       ],
       "deep": [
-        "¿Qué tecnología nueva te entusiasma más ahora mismo?",
-        "¿Qué herramienta probaste y dejaste de usar? ¿Por qué?",
-        "¿Qué tendencia tecnológica crees que está sobrevalorada?",
-        "¿Qué gadget de tu escritorio extrañarías más?",
         "¿Cómo usas la tecnología para mantenerte concentrado?",
         "¿Qué configuración o función crees que muy poca gente usa?",
         "¿Cuál es la mejor compra tecnológica que hiciste por menos de 50 dólares?",
@@ -59,15 +85,19 @@
         "¿Qué herramienta usas de una forma que sus creadores probablemente no pensaron?",
         "¿Qué pequeña molestia tecnológica arreglarías para todos mañana?",
         "¿Cómo mantienes tus archivos y notas fáciles de encontrar?",
-        "¿Qué notificación sí disfrutas recibir?"
+        "¿Qué notificación sí disfrutas recibir?",
+        "¿Qué aparato viejo no piensas soltar nunca?",
+        "¿Qué hábito con la tecnología cambiaste a propósito este año?",
+        "¿Qué es lo más útil que has dejado funcionando de forma automática?",
+        "¿Qué problema técnico resolviste de una forma ingeniosa hace poco?"
       ],
       "hot": [
-        "La mayoría de los problemas de seguridad son problemas de personas, no técnicos.",
-        "El modo oscuro es mejor para todo.",
-        "Tenemos demasiadas herramientas y pocos hábitos.",
         "Los celulares plegables nunca se van a volver normales.",
         "La mayoría de las apps manda demasiadas notificaciones.",
-        "Hablarle a nuestros dispositivos reemplazará al teclado en muchas tareas diarias."
+        "Hablarle a nuestros dispositivos reemplazará al teclado en muchas tareas diarias.",
+        "Las actualizaciones de software nunca deberían cambiar cómo se ven las cosas.",
+        "Los lentes inteligentes serán algo normal en cinco años.",
+        "La mayoría de los aparatos para casa inteligente no valen el esfuerzo de instalarlos."
       ]
     },
     {
@@ -75,15 +105,28 @@
       "name": "Lecciones del trabajo",
       "tag": "Errores, soluciones y lo que aprendimos",
       "pairs": [
-        ["Aprender haciendo", "Aprender observando"],
-        ["Moverse rápido", "Planificar con cuidado"],
-        ["Pedir ayuda pronto", "Intentarlo solo primero"],
-        ["Feedback al momento", "Feedback por escrito"],
-        ["Aprender de los errores", "Aprender de los logros"]
+        [
+          "Aprender haciendo",
+          "Aprender observando"
+        ],
+        [
+          "Moverse rápido",
+          "Planificar con cuidado"
+        ],
+        [
+          "Pedir ayuda pronto",
+          "Intentarlo solo primero"
+        ],
+        [
+          "Feedback al momento",
+          "Feedback por escrito"
+        ],
+        [
+          "Aprender de los errores",
+          "Aprender de los logros"
+        ]
       ],
       "deep": [
-        "¿Cuándo pedir ayuda cambió el resultado de un proyecto?",
-        "¿Qué proyecto no salió como esperabas? ¿Qué harías distinto?",
         "¿Qué feedback fue difícil de escuchar pero resultó ser cierto?",
         "¿Qué le dirías a alguien nuevo en el equipo en su primer día?",
         "¿Qué habilidad te gustaría haber aprendido antes?",
@@ -93,15 +136,17 @@
         "¿Qué lección tienes que volver a aprender una y otra vez?",
         "¿Qué harías distinto en tu primer año de trabajo?",
         "¿Qué construiste de más y desearías haber dejado simple?",
-        "¿Cuándo un buen traspaso salvó un proyecto, o la falta de uno lo perjudicó?"
+        "¿Cuándo un buen traspaso salvó un proyecto, o la falta de uno lo perjudicó?",
+        "¿Qué pequeña revisión o hábito te salvó de un error grande?",
+        "¿Qué diste por hecho y resultó ser un error?"
       ],
       "hot": [
-        "Un buen prototipo vale más que una buena especificación.",
-        "Fallar rápido solo sirve si anotas lo que aprendiste.",
         "La mayoría de los retrasos de un proyecto empiezan en la primera semana.",
         "El mejor feedback incomoda un poco.",
         "La mayoría de los errores se repiten porque nadie los revisa en conjunto.",
-        "Tener claro quién es responsable importa más que tener un plan claro."
+        "Tener claro quién es responsable importa más que tener un plan claro.",
+        "Decir «no sé» genera más confianza que tener siempre una respuesta.",
+        "Una nota corta cada semana vale más que una revisión larga del proyecto."
       ]
     },
     {
@@ -109,15 +154,28 @@
       "name": "Aprendizaje y habilidades",
       "tag": "Cómo seguimos creciendo",
       "pairs": [
-        ["Curso en video", "Libro o artículo"],
-        ["Profundizar en una cosa", "Aprender un poco de todo"],
-        ["Aprender solo", "Aprender en grupo"],
-        ["Enseñar a otros", "Aprender de otros"],
-        ["Práctica corta diaria", "Sesiones largas de foco"]
+        [
+          "Curso en video",
+          "Libro o artículo"
+        ],
+        [
+          "Profundizar en una cosa",
+          "Aprender un poco de todo"
+        ],
+        [
+          "Aprender solo",
+          "Aprender en grupo"
+        ],
+        [
+          "Enseñar a otros",
+          "Aprender de otros"
+        ],
+        [
+          "Práctica corta diaria",
+          "Sesiones largas de foco"
+        ]
       ],
       "deep": [
-        "¿Qué habilidad quieres aprender este año?",
-        "¿Cómo aprendes algo nuevo rápido?",
         "¿Quién en el trabajo te enseñó algo importante?",
         "¿Qué sabes lo suficiente como para enseñarlo en diez minutos?",
         "¿Sobre qué tema podrías leer durante horas?",
@@ -127,15 +185,17 @@
         "¿Qué mentor o profesor sigues recordando?",
         "¿Qué aprenderías si tuvieras un mes libre?",
         "¿Cómo ha cambiado la IA tu forma de aprender cosas nuevas?",
-        "¿Qué habilidad usas todos los días que nunca aprendiste formalmente?"
+        "¿Qué habilidad usas todos los días que nunca aprendiste formalmente?",
+        "¿Cuál es la mejor forma que has encontrado de recordar lo que aprendes?",
+        "¿Qué habilidad pequeña te dio un gran resultado con poco esfuerzo?"
       ],
       "hot": [
-        "Todos en el trabajo deberían aprender un poco de programación.",
-        "En diez años, escribir bien importará más que programar bien.",
         "Enseñar un tema es la forma más rápida de aprenderlo.",
         "Un portafolio de trabajos reales importa más que los certificados.",
         "Saber qué preguntar importa más que saber la respuesta.",
-        "Aprender con IA te ayuda a terminar más rápido, pero a recordar menos."
+        "Aprender con IA te ayuda a terminar más rápido, pero a recordar menos.",
+        "Aprender en público, compartiendo mientras avanzas, te hace crecer más rápido.",
+        "Los expertos deberían volver a ser principiantes una vez al año."
       ]
     },
     {
@@ -143,16 +203,28 @@
       "name": "Opiniones fuertes",
       "tag": "Opiniones firmes sobre trabajo y tecnología",
       "pairs": [
-        ["Cámara prendida", "Cámara opcional"],
-        ["Correo", "Chat"],
-        ["Remoto primero", "Oficina primero"],
-        ["Documentos", "Presentaciones"],
-        ["Mensajes largos", "Mensajes cortos"]
+        [
+          "Correo",
+          "Chat"
+        ],
+        [
+          "Remoto primero",
+          "Oficina primero"
+        ],
+        [
+          "Documentos",
+          "Presentaciones"
+        ],
+        [
+          "Mensajes largos",
+          "Mensajes cortos"
+        ],
+        [
+          "Llamada rápida",
+          "Nota escrita"
+        ]
       ],
       "deep": [
-        "¿Qué regla del trabajo cambiarías?",
-        "¿Sobre qué cambiaste de opinión en el último año?",
-        "¿Cuál crees que es la mejor forma de dar feedback?",
         "¿Qué palabra de moda prohibirías?",
         "¿Qué consejo popular sobre el trabajo crees que está equivocado?",
         "¿Qué pequeña cosa te molesta en el trabajo?",
@@ -161,15 +233,18 @@
         "¿Cuál es la habilidad más sobrevalorada en el trabajo?",
         "¿Qué buena práctica ignoras en silencio?",
         "¿Qué hábito de trabajo crees que la IA volverá menos útil?",
-        "¿Qué es lo primero que tu equipo debería dejar de medir?"
+        "¿Qué es lo primero que tu equipo debería dejar de medir?",
+        "¿Qué reunión cancelarías para siempre?",
+        "¿Qué costumbre del trabajo crees que se verá rara en diez años?",
+        "¿Qué parece trabajo duro pero en realidad no sirve de mucho?"
       ],
       "hot": [
-        "Las presentaciones son una mala forma de compartir ideas.",
-        "Las oficinas abiertas son malas para concentrarse.",
-        "El chat es donde las buenas ideas van a desaparecer.",
         "La fiebre de la IA se va a enfriar en dos años.",
         "Los reportes de avance se escriben más para quien los escribe que para quien los lee.",
-        "Todo equipo debería tener un día sin reuniones a la semana."
+        "Todo equipo debería tener un día sin reuniones a la semana.",
+        "Andar con la agenda llena se volvió una forma de parecer importante.",
+        "Dónde trabajas importa menos que lo claro que te comunicas.",
+        "Toda reunión debería terminar con un resumen escrito."
       ]
     },
     {
@@ -177,14 +252,28 @@
       "name": "Aventuras",
       "tag": "Viajes, desafíos y lugares nuevos",
       "pairs": [
-        ["Playa", "Montaña"],
-        ["Planear cada detalle", "Dejarse llevar"],
-        ["Viaje a una gran ciudad", "Viaje a la naturaleza"],
-        ["Probar comida local", "Buscar comida conocida"],
-        ["Viajar solo", "Viajar en grupo"]
+        [
+          "Playa",
+          "Montaña"
+        ],
+        [
+          "Planear cada detalle",
+          "Dejarse llevar"
+        ],
+        [
+          "Viaje a una gran ciudad",
+          "Viaje a la naturaleza"
+        ],
+        [
+          "Probar comida local",
+          "Buscar comida conocida"
+        ],
+        [
+          "Viajar solo",
+          "Viajar en grupo"
+        ]
       ],
       "deep": [
-        "¿Cuál es el lugar más inusual que has visitado?",
         "¿Qué lugar tienes muchas ganas de conocer?",
         "¿Qué es lo más aventurero que has hecho?",
         "¿Cuál es el mejor consejo de viaje que puedes compartir?",
@@ -195,15 +284,16 @@
         "¿Qué llevarías si solo pudieras llevar una maleta?",
         "¿Cuál fue la mejor comida que tuviste en un viaje?",
         "¿Qué costumbre local te encantó descubrir?",
-        "¿Qué pequeño desvío en un viaje se convirtió en tu mejor recuerdo?"
+        "¿Qué pequeño desvío en un viaje se convirtió en tu mejor recuerdo?",
+        "¿Cuál es la mejor excursión de un día que has hecho?"
       ],
       "hot": [
-        "Los mejores viajes son los que salen mal.",
         "Viajar solo te enseña más que viajar en grupo.",
         "Quedarse en un solo lugar es mejor que visitar cinco ciudades en cinco días.",
         "Los lugares turísticos son populares por algo.",
         "Todos deberían vivir un año en otro país.",
-        "Un viaje sin celular sería un mejor viaje."
+        "Un viaje sin celular sería un mejor viaje.",
+        "Las mejores comidas de un viaje se encuentran por casualidad."
       ]
     },
     {
@@ -211,15 +301,28 @@
       "name": "Recomendaciones",
       "tag": "Libros, series, podcasts y más",
       "pairs": [
-        ["Podcast", "Playlist"],
-        ["Maratón de serie", "Una sola película"],
-        ["Leer primero el libro", "Ver primero la película"],
-        ["Audiolibro", "Libro en papel"],
-        ["Leer las reseñas", "Ir sin saber nada"]
+        [
+          "Maratón de serie",
+          "Una sola película"
+        ],
+        [
+          "Leer primero el libro",
+          "Ver primero la película"
+        ],
+        [
+          "Audiolibro",
+          "Libro en papel"
+        ],
+        [
+          "Leer las reseñas",
+          "Ir sin saber nada"
+        ],
+        [
+          "Ver solo",
+          "Ver con otros"
+        ]
       ],
       "deep": [
-        "¿Qué serie o película disfrutaste últimamente?",
-        "¿Qué juego te encanta?",
         "¿Qué es lo mejor que leíste o viste este año?",
         "¿Qué música o playlist te ayuda a concentrarte?",
         "¿Qué app o sitio web pequeño crees que todos deberían conocer?",
@@ -229,15 +332,17 @@
         "¿Qué joya escondida quieres que más gente conozca?",
         "¿Qué ves o escuchas cuando necesitas relajarte?",
         "¿Qué video o artículo cambió tu forma de pensar sobre tu trabajo?",
-        "¿Qué juego o serie elegirías para que nuestro equipo disfrute junto?"
+        "¿Qué juego o serie elegirías para que nuestro equipo disfrute junto?",
+        "¿Qué newsletter, blog o canal no te pierdes nunca?",
+        "¿Qué es algo que recomiendas una y otra vez?"
       ],
       "hot": [
-        "Los audiolibros cuentan como leer.",
-        "La música de fondo ayuda a concentrarse.",
         "Nadie necesita más de un servicio de streaming.",
         "Volver a ver tus favoritas es mejor que probar algo nuevo.",
         "Los podcasts largos son mejores que los cortos.",
-        "Jugar juntos es una gran forma de que los compañeros se conozcan mejor."
+        "Jugar juntos es una gran forma de que los compañeros se conozcan mejor.",
+        "La mayoría de las series serían mejores con menos episodios.",
+        "Los spoilers mejoran una historia, no la arruinan."
       ]
     },
     {
@@ -245,15 +350,28 @@
       "name": "Ideas e innovación",
       "tag": "¿Y si...? y qué viene después",
       "pairs": [
-        ["Idea grande, mucho tiempo", "Idea pequeña, rápido"],
-        ["Inventar algo nuevo", "Mejorar algo existente"],
-        ["Lluvia de ideas en grupo", "Pensar solo primero"],
-        ["Prototipo primero", "Investigación primero"],
-        ["Seguir los datos", "Seguir la intuición"]
+        [
+          "Idea grande, mucho tiempo",
+          "Idea pequeña, rápido"
+        ],
+        [
+          "Inventar algo nuevo",
+          "Mejorar algo existente"
+        ],
+        [
+          "Lluvia de ideas en grupo",
+          "Pensar solo primero"
+        ],
+        [
+          "Prototipo primero",
+          "Investigación primero"
+        ],
+        [
+          "Seguir los datos",
+          "Seguir la intuición"
+        ]
       ],
       "deep": [
-        "¿Qué producto o servicio crees que está muy bien diseñado?",
-        "¿Qué proceso de nuestro equipo podría ser mucho más simple?",
         "¿Qué tecnología crees que cambiará el mundo en diez años?",
         "¿Qué idea audaz nunca has compartido?",
         "¿Qué ayudaría a nuestro equipo a trabajar mejor en conjunto?",
@@ -263,15 +381,17 @@
         "¿Qué inventarías para hacer mejores los lunes?",
         "¿Qué idea de otra industria podríamos tomar prestada?",
         "¿Qué construirías si construir costara casi nada?",
-        "¿Qué idea probarías esta semana si nadie tuviera que aprobarla?"
+        "¿Qué idea probarías esta semana si nadie tuviera que aprobarla?",
+        "¿Qué molestia pequeña podría convertirse en un buen producto?",
+        "¿Cómo sería un día de trabajo en equipo perfecto dentro de diez años?"
       ],
       "hot": [
-        "La mayoría de las buenas ideas son pequeñas mejoras, no grandes inventos.",
-        "Las mejores ideas parecen obvias cuando alguien las dice.",
         "Seguir los datos al pie de la letra mata las ideas audaces.",
         "Todo equipo debería tener una semana libre cada trimestre para probar ideas locas.",
         "Los prototipos baratos han hecho menos útiles los planes grandes.",
-        "La mejor idea de la sala suele venir de la persona más callada."
+        "La mejor idea de la sala suele venir de la persona más callada.",
+        "Las limitaciones nos hacen más creativos que la libertad total.",
+        "La mayoría de las ideas nuevas fallan por el momento, no por su calidad."
       ]
     }
   ]
